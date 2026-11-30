@@ -93,6 +93,13 @@ install_now(){
 	local DESCR="检测软件中心重要文件是否被篡改，如果检测到恶意篡改，将其修复"
 	local PLVER=$(cat ${DIR}/version)
 
+	# Keep the package platform for older firmware without /koolshare/.valid.
+	case "$(cat "$DIR/.valid" 2>/dev/null)" in
+		hnd|hnd_v7|hnd_v8|mtk|qca|ipq32|ipq64|arm|arm384)
+			mkdir -p /koolshare/configs && cp "$DIR/.valid" /koolshare/configs/fixit.platform || exit 1 ;;
+		*) exit 1 ;;
+	esac
+
 	# install file
 	echo_date "安装插件相关文件..."
 	cd /tmp

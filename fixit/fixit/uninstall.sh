@@ -1,4 +1,5 @@
 #!/bin/sh
+rm -f /koolshare/configs/fixit.platform
 
 rm -rf /koolshare/res/icon-fixit.png >/dev/null 2>&1
 rm -rf /koolshare/bin/fixit >/dev/null 2>&1 
