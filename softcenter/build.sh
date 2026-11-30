@@ -1,56 +1,47 @@
-#!/bin/bash
-# build script for rogsoft project
-MODULE="softcenter"
+#!/bin/sh
+# Build the legacy software center using the platform-specific entry point.
+set -eu
+umask 022
+
 VERSION=1.9.31
-
-# Check and include base
-DIR="$( cd "$( dirname "$BASH_SOURCE[0]" )" && pwd )"
-ME=$(basename "$0")
-PLATFORM=$(echo "${ME}" | awk -F"." '{print $1}' | sed 's/build_//g')
-
-if [ "${ME}" = "build.sh" ];then
-	echo "build error!"
-	exit 1
+entry=${0##*/}
+case "$entry" in
+    build_*.sh) platform=${entry#build_}; platform=${platform%.sh} ;;
+    *) echo "Use a platform entry point such as build_hnd.sh" >&2; exit 1 ;;
+esac
+cd "$(dirname "$0")"
+if [ ! -d "softcenter/bin-$platform" ]; then
+    echo "Missing platform binaries: softcenter/bin-$platform" >&2
+    exit 1
 fi
 
-echo ${VERSION} > ${DIR}/softcenter/.soft_ver
+stage=$(mktemp -d .softcenter-build.XXXXXXXX)
+trap 'rm -rf -- "$stage"' EXIT
+printf '%s\n' "$VERSION" > softcenter/.soft_ver
+python3 ./gen_install.py stage1
 
-echo build version: ${VERSION}
-rm -f ${DIR}/softcenter.tar.gz
+echo "Building softcenter $VERSION for $platform"
+cp -R -- softcenter "$stage/"
+payload="$stage/softcenter"
+printf '%s\n' "$platform" > "$payload/.valid"
+cp -Rf -- "$payload/bin-$platform/"* "$payload/bin/"
+rm -rf -- "$payload"/bin-*
+python3 ../koolcenter/create_deterministic_tar.py "$payload" "$stage/softcenter.tar.gz"
+mv -f -- "$stage/softcenter.tar.gz" softcenter.tar.gz
 
-python ./gen_install.py stage1
-
-# ----------------------------
-rm -rf ${DIR}/build && mkdir -p ${DIR}/build
-cp -rf ${DIR}/softcenter ${DIR}/build/ && cd ${DIR}/build
-echo "build softcenter for ${PLATFORM}"
-echo ${PLATFORM} >${DIR}/build/softcenter/.valid
-cp -rf softcenter/bin-${PLATFORM}/* softcenter/bin/
-rm -rf ${DIR}/build/softcenter/bin-*
-tar -zcf softcenter.tar.gz softcenter
-if [ "$?" = "0" ];then
-	echo "build success!"
-	mv ${DIR}/build/softcenter.tar.gz ${DIR}
-fi
-cd ${DIR} && rm -rf ${DIR}/build
-# ----------------------------
-
-md5value=$(md5sum softcenter.tar.gz|awk '{print $1}')
-cat > ./version <<EOF
-$VERSION
-$md5value
-EOF
-
-cat version
-
-cat > ./config.json.js <<EOF
+md5value=$(md5sum softcenter.tar.gz)
+md5value=${md5value%% *}
+printf '%s\n' "$VERSION" "$md5value" > version
+cat > config.json.js <<EOF
 {
 "version":"$VERSION",
 "md5":"$md5value"
 }
 EOF
+python3 ./gen_install.py stage2
 
-python ./gen_install.py stage2
-
-cat to_remove.txt|xargs rm -f
-rm to_remove.txt
+while IFS= read -r path; do
+    rm -f -- "$path"
+done < to_remove.txt
+rm -f -- to_remove.txt
+cat version

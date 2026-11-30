@@ -41,6 +41,17 @@ class DeterministicTarTest(unittest.TestCase):
                 self.assertTrue(all(member.gid == 0 for member in members))
                 self.assertTrue(all(member.mtime == 0 for member in members))
                 self.assertEqual(archive.getmember("softcenter/link").linkname, "version")
+                self.assertEqual(archive.getmember("softcenter/link").mode, 0o755)
+
+    def test_device_fields_are_empty_in_regular_and_pax_headers(self):
+        info = MODULE.ReleaseTarInfo("softcenter/" + "x" * 100)
+        headers = info.tobuf(format=tarfile.PAX_FORMAT)
+        # A long pathname produces a PAX header, a data block, then the file header.
+        self.assertEqual(len(headers), 3 * tarfile.BLOCKSIZE)
+        for offset in (0, 2 * tarfile.BLOCKSIZE):
+            block = headers[offset:offset + tarfile.BLOCKSIZE]
+            self.assertEqual(block[329:345], bytes(16))
+            tarfile.TarInfo.frombuf(block, "utf-8", "strict")  # validates checksum
 
     @staticmethod
     def _create_tree(root, mtime):

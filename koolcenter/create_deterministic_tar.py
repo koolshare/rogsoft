@@ -8,6 +8,22 @@ from pathlib import Path
 import tarfile
 
 
+class ReleaseTarInfo(tarfile.TarInfo):
+    @staticmethod
+    def _create_header(info, format, encoding, errors):
+        header = tarfile.TarInfo._create_header(info, format, encoding, errors)
+        if info.get("type") in (tarfile.CHRTYPE, tarfile.BLKTYPE):
+            return header
+
+        # Older Python versions write octal zeros in unused ustar device fields.
+        # Match the NUL-filled fields produced by the release builder's Python.
+        block = bytearray(header)
+        block[329:345] = bytes(16)
+        block[148:156] = b"        "
+        block[148:156] = b"%06o\0 " % sum(block)
+        return bytes(block)
+
+
 def create_deterministic_tar(source_directory, output_path, mtime=0):
     source = Path(source_directory)
     output = Path(output_path)
@@ -35,6 +51,7 @@ def create_deterministic_tar(source_directory, output_path, mtime=0):
                 fileobj=compressed_archive,
                 mode="w",
                 format=tarfile.PAX_FORMAT,
+                tarinfo=ReleaseTarInfo,
             ) as archive:
                 for entry in entries:
                     relative_path = entry.relative_to(source)
@@ -44,6 +61,9 @@ def create_deterministic_tar(source_directory, output_path, mtime=0):
                     info.gid = 0
                     info.uname = "root"
                     info.gname = "root"
+                    if info.issym():
+                        # Linux filesystems report different modes for the same symlink.
+                        info.mode = 0o755  # match existing release archives
                     info.mtime = int(mtime)
                     info.pax_headers = {}
                     if info.isfile():
