@@ -30,17 +30,17 @@
         },
         {
             "author": "sadog",
-            "build_date": "2026-05-14_23:31:40",
+            "build_date": "2026-11-30_23:15:14",
             "changelog": "",
             "description": "koolcenter/softcenter 一键来回切换！",
             "home_url": "Module_center.asp",
             "link": "",
-            "md5": "c15b83ee95fca773a37ee728f7c83966",
+            "md5": "4fa8d4b9333407ebac08a529185ea325",
             "name": "center",
             "tags": "辅助 工具",
             "tar_url": "center/center.tar.gz",
             "title": "软件中心一键切换",
-            "version": "2.3"
+            "version": "2.5"
         },
         {
             "author": "sadog",
@@ -611,7 +611,7 @@
         }
     ],
     "home_url": "https://raw.githubusercontent.com/koolshare/koolshare.github.io/master",
-    "md5": "bf2aeb52c994ae8027a4e1d8c175b71e",
+    "md5": "c0ea89f9fdd30c0260c60702f78e7fb4",
     "tar_url": "koolcenter/softcenter.tar.gz",
-    "version": "1.9.63"
+    "version": "1.9.65"
 }
