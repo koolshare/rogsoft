@@ -1,6 +1,6 @@
 {
-"version":"2.5",
-"md5":"4fa8d4b9333407ebac08a529185ea325",
+"version":"2.6",
+"md5":"e8ab47943db20442c8f0ebca6e92bba5",
 "home_url":"Module_center.asp",
 "title":"软件中心一键切换",
 "description":"koolcenter/softcenter 一键来回切换！",
@@ -8,5 +8,5 @@
 "author":"sadog",
 "link":"",
 "changelog":"",
-"build_date":"2026-11-30_23:15:14"
+"build_date":"2026-12-01_09:57:09"
 }
