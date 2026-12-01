@@ -27,12 +27,12 @@ install_binary() {
 	fi
 	rm -f "$stage/gostun" "$stage/zigstun"
 	rmdir "$stage"
-	echo_date "zigstun 安装或运行检查失败"
+	echo_date "gostun 安装或运行检查失败"
 	return 1
 }
 
 install_now() {
-	TITLE="ZigSTUN NAT检测"
+	TITLE="Gostun NAT检测"
 	DESCR="本机NAT类型检测工具，测得你路由网络的NAT类型上限"
 	PLVER="$(cat "${DIR}/version" 2>/dev/null)"
 

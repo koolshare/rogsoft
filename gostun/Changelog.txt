@@ -1,3 +1,6 @@
+1.7
+   - 恢复插件原名「Gostun NAT检测」，与 fullconenat 的检测提示保持一致。
+
 1.6
    - 四种架构的 zigstun 均使用 UPX --best 压缩，减少安装后的存储占用。
 
