@@ -91,8 +91,8 @@ run_detect() {
 		trap restore_fw_rules EXIT
 		echo $$ >"${PID_FILE}"
 
-		if [ ! -x "/koolshare/bin/gostun" ]; then
-			echo_date "⚠️ 错误：未找到 /koolshare/bin/gostun"
+		if [ ! -x "/koolshare/bin/zigstun" ]; then
+			echo_date "⚠️ 错误：未找到 /koolshare/bin/zigstun"
 			exit 0
 		fi
 
@@ -134,7 +134,7 @@ run_detect() {
 			TMP_GOSTUN_OUT="/tmp/gostun_out_$$.txt"
 			: >"${TMP_GOSTUN_OUT}"
 			echo_date "------------------------- gostun 输出开始（${label}） -------------------------"
-			/koolshare/bin/gostun "$@" >"${TMP_GOSTUN_OUT}" 2>&1
+			/koolshare/bin/zigstun "$@" >"${TMP_GOSTUN_OUT}" 2>&1
 			LAST_GOSTUN_RET=$?
 			LAST_NAT_TYPE="$(sed -n 's/^NAT Type: //p' "${TMP_GOSTUN_OUT}" 2>/dev/null | head -n 1)"
 			sed "s/^/[$(TZ=UTC-8 date "+%Y-%m\-%d %H:%M:%S")]: 📝 /" "${TMP_GOSTUN_OUT}"

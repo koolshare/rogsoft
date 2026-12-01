@@ -3,6 +3,7 @@ softcenter/to_remove.txt
 tunnel
 .lconfig.json.js
 gostun/gostun-repo/
+gostun/zigstun-repo/
 fakehttp/fakehttp-fork
 
 # External modules synced during rogsoft development/build.

@@ -1,24 +1,49 @@
 #!/bin/sh
-source /koolshare/scripts/base.sh
+. /koolshare/scripts/base.sh
 alias echo_date='echo 【$(TZ=UTC-8 date "+%Y年%m月%d日 %H:%M:%S")】:'
 
 DIR=$(cd "$(dirname "$0")"; pwd)
-module=${DIR##*/}
+module="gostun"
+
+install_binary() {
+	local binary stage
+	binary="$DIR/bin/zigstun"
+	if [ ! -f "$binary" ]; then
+		case "$(uname -m)" in
+			aarch64|arm64) binary="$DIR/bin/zigstun-aarch64" ;;
+			arm*) binary="$DIR/bin/zigstun-armv7a" ;;
+			*) echo_date "不支持的处理器架构"; return 1 ;;
+		esac
+	fi
+	stage="/koolshare/bin/.zigstun.$$"
+	mkdir -m 700 "$stage" || return 1
+	if cp "$binary" "$stage/zigstun" && chmod 755 "$stage/zigstun" &&
+		"$stage/zigstun" -v >/dev/null && ln -s zigstun "$stage/gostun" &&
+		mv -f "$stage/zigstun" /koolshare/bin/zigstun &&
+		mv -f "$stage/gostun" /koolshare/bin/gostun; then
+		rmdir "$stage"
+		rm -f /koolshare/bin/gostun-arm /koolshare/bin/gostun-arm64
+		return 0
+	fi
+	rm -f "$stage/gostun" "$stage/zigstun"
+	rmdir "$stage"
+	echo_date "zigstun 安装或运行检查失败"
+	return 1
+}
 
 install_now() {
-	TITLE="Gostun NAT检测"
+	TITLE="ZigSTUN NAT检测"
 	DESCR="本机NAT类型检测工具，测得你路由网络的NAT类型上限"
 	PLVER="$(cat "${DIR}/version" 2>/dev/null)"
 
 	echo_date "安装插件相关文件..."
-	cp -rf "${DIR}/res/"* /koolshare/res/ 2>/dev/null
-	cp -rf "${DIR}/scripts/"* /koolshare/scripts/
-	cp -rf "${DIR}/webs/"* /koolshare/webs/
-	cp -rf "${DIR}/bin/"* /koolshare/bin/
-	cp -rf "${DIR}/uninstall.sh" "/koolshare/scripts/uninstall_${module}.sh"
+	install_binary || return 1
+	cp -rf "${DIR}/res/"* /koolshare/res/ 2>/dev/null || return 1
+	cp -rf "${DIR}/scripts/"* /koolshare/scripts/ || return 1
+	cp -rf "${DIR}/webs/"* /koolshare/webs/ || return 1
+	cp -rf "${DIR}/uninstall.sh" "/koolshare/scripts/uninstall_${module}.sh" || return 1
 
-	chmod 755 /koolshare/bin/gostun >/dev/null 2>&1
-	chmod 755 /koolshare/scripts/${module}_*.sh >/dev/null 2>&1
+	chmod 755 /koolshare/scripts/${module}_*.sh >/dev/null 2>&1 || return 1
 
 	echo_date "设置插件默认参数..."
 	dbus set ${module}_version="${PLVER}"
@@ -49,5 +74,3 @@ install_now() {
 }
 
 install_now
-rm -rf "/tmp/${module}"* >/dev/null 2>&1
-exit 0

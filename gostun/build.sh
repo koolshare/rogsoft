@@ -4,13 +4,13 @@ set -e
 # build script for rogsoft project
 
 MODULE="gostun"
-VERSION="1.4"
-TITLE="Gostun NAT检测"
+VERSION="1.6"
+TITLE="ZigSTUN NAT检测"
 DESCRIPTION="本机NAT类型检测工具，测得你路由网络的NAT类型上限"
 HOME_URL="Module_gostun.asp"
 TAGS="网络 工具"
 AUTHOR="sadog"
-LINK="https://github.com/oneclickvirt/gostun"
+LINK="https://github.com/koolshare/rogsoft/tree/master/gostun"
 CHANGELOG=""
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -25,34 +25,46 @@ if [ -z "${PLATFORM}" ]; then
 	fi
 fi
 
-do_build() {
-	rm -rf "${DIR}/${MODULE}.tar.gz"
-	rm -rf "${DIR}/build" && mkdir -p "${DIR}/build"
-
-	# prepare build tree
-	cp -rf "${DIR}/${MODULE}" "${DIR}/build/"
-	echo "${PLATFORM}" >"${DIR}/build/${MODULE}/.valid"
-	echo "${VERSION}" >"${DIR}/build/${MODULE}/version"
-
-	# shrink package: keep only one binary and name it "gostun"
-	rm -f "${DIR}/build/${MODULE}/bin/"*
-	case "${PLATFORM}" in
-		hnd|qca|ipq32)
-			cp -f "${DIR}/${MODULE}/bin/gostun-arm" "${DIR}/build/${MODULE}/bin/gostun"
-			;;
-		mtk|ipq64)
-			cp -f "${DIR}/${MODULE}/bin/gostun-arm64" "${DIR}/build/${MODULE}/bin/gostun"
-			;;
-		*)
-			cp -f "${DIR}/${MODULE}/bin/gostun-arm" "${DIR}/build/${MODULE}/bin/gostun"
-			;;
+pack_standalone() (
+	# Support developer checkouts that contain only rogsoft.
+	work=$(mktemp -d "$DIR/.gostun-build.XXXXXX") || exit 1
+	trap 'rm -rf -- "$work"' EXIT
+	payload="$work/$MODULE"
+	mkdir -p "$payload/bin"
+	for item in install.sh uninstall.sh res scripts webs LICENSE.zigstun; do
+		cp -a "$DIR/$MODULE/$item" "$payload/"
+	done
+	case "$PLATFORM" in
+		hnd) set -- armv7a aarch64 ;;
+		qca) set -- armv5te ;;
+		ipq32) set -- armv7hf ;;
+		mtk|ipq64) set -- aarch64 ;;
+		*) echo "unsupported platform: $PLATFORM" >&2; exit 1 ;;
 	esac
-	chmod 755 "${DIR}/build/${MODULE}/bin/gostun"
+	for arch do
+		name=zigstun
+		[ "$PLATFORM" != hnd ] || name="zigstun-$arch"
+		install -m 755 "$DIR/$MODULE/bin/zigstun-$arch" "$payload/bin/$name"
+	done
+	printf '%s\n' "$PLATFORM" > "$payload/.valid"
+	printf '%s\n' "$VERSION" > "$payload/version"
+	(cd "$work" && tar -zcf package.tar.gz "$MODULE")
+	mv -f "$work/package.tar.gz" "$DIR/$MODULE.tar.gz"
+)
 
-	# pack
-	( cd "${DIR}/build" && tar -zcf "${MODULE}.tar.gz" "${MODULE}" )
-	mv -f "${DIR}/build/${MODULE}.tar.gz" "${DIR}/"
-	rm -rf "${DIR}/build"
+
+do_build() {
+	TOOLS="${BUILD_TOOLS_ROOT:-$DIR/../../asusgo-softcenter-build}"
+	if [ -f "$TOOLS/build.py" ]; then
+		python3 -BEs "$TOOLS/build.py" --rule "$TOOLS/build-rules/$MODULE.json" \
+			--source "$DIR/$MODULE" --platform "$PLATFORM" --version "$VERSION" \
+			--output "$DIR/$MODULE.tar.gz"
+	elif [ -n "$BUILD_TOOLS_ROOT" ]; then
+		echo "build.py not found in $BUILD_TOOLS_ROOT" >&2
+		return 1
+	else
+		pack_standalone
+	fi
 
 	md5value=$(md5sum "${DIR}/${MODULE}.tar.gz" | tr " " "\n" | sed -n 1p)
 

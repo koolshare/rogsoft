@@ -7,7 +7,7 @@
 <meta HTTP-EQUIV="Expires" CONTENT="-1"/>
 <link rel="shortcut icon" href="images/favicon.png"/>
 <link rel="icon" href="images/favicon.png"/>
-<title>软件中心 - Gostun NAT检测</title>
+<title>软件中心 - ZigSTUN NAT检测</title>
 <link rel="stylesheet" type="text/css" href="index_style.css"/>
 <link rel="stylesheet" type="text/css" href="form_style.css"/>
 <link rel="stylesheet" type="text/css" href="css/element.css">
@@ -199,14 +199,14 @@ function gostun_clear(){
 									<tr>
 										<td bgcolor="#4D595D" colspan="3" valign="top">
 											<div>&nbsp;</div>
-											<div class="formfonttitle">网络工具 - Gostun NAT检测 <lable id="gostun_version"></lable></div>
+											<div class="formfonttitle">网络工具 - ZigSTUN NAT检测 <lable id="gostun_version"></lable></div>
 											<div style="float:right; width:15px; height:25px;margin-top:-20px">
 												<img id="return_btn" onclick="reload_Soft_Center();" align="right" style="cursor:pointer;position:absolute;margin-left:-30px;margin-top:-25px;" title="返回软件中心" src="/images/backprev.png" onMouseOver="this.src='/images/backprevclick.png'" onMouseOut="this.src='/images/backprev.png'"></img>
 											</div>
 											<div style="margin:10px 0 10px 5px;" class="splitLine"></div>
 
 											<div id="head_note" class="SimpleNote">
-												<span>1. 本插件可以检测你的WAN侧（NAT前）和LAN侧（NAT后）网络的NAT类型，检测采用魔改的gostun工具，内置多个stun服务器。</span><br/>
+												<span>1. 本插件可以检测你的WAN侧（NAT前）和LAN侧（NAT后）网络的NAT类型，检测采用轻量的 zigstun 工具，内置多个stun服务器。</span><br/>
 												<span>2. 采用udp包和公共stun服务器通讯来判断NAT类型，高峰期可能存在udp丢包/限流/QoS等导致检测不准，请多次检测以保证准确性。</span><br/>
 											</div>
 											<div id="log_content" class="soft_setting_log">
