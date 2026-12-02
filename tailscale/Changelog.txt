@@ -1,5 +1,9 @@
 Koolshare Asuswrt-Merlin Tailscale Changelog for HND/AXHND platform
 ===========================================
+2.0.11
+   - 新增默认开启的「透明代理兼容模式」。开启时设置 src_valid_mark=0，关闭时设置为 1，页面显示当前内核值。
+   - 安装时保留软件中心的主题，修复 RT-BE88U 等机型安装插件后被误设为 TUF 的问题。
+
 2.0.10
    - 出口节点优先按 fancyss 的 UDP/443 策略转发隧道流量，插件启动和 NAT 重载时自动恢复。
    - 修复出口 DNS 的 PeerAPI 端口映射和透明代理回程路由。

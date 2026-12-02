@@ -180,7 +180,7 @@ input[type=button]:focus {
 <script>
 var odm = '<% nvram_get("productid"); %>'
 var lan_ipaddr = "<% nvram_get(lan_ipaddr); %>"
-var params_chk = ['tailscale_enable', 'tailscale_ipv4_enable', 'tailscale_ipv6_enable', 'tailscale_advertise_routes', 'tailscale_accept_routes', 'tailscale_exit_node'];
+var params_chk = ['tailscale_enable', 'tailscale_ipv4_enable', 'tailscale_ipv6_enable', 'tailscale_advertise_routes', 'tailscale_accept_routes', 'tailscale_exit_node', 'tailscale_proxy_compat'];
 var	refresh_flag;
 var count_down;
 var myid;
@@ -200,10 +200,8 @@ function init() {
 	get_dbus_data();
 }
 function set_skin(){
-	var SKN = '<% nvram_get("sc_skin"); %>';
-	if(SKN){
-		$("#app").attr("skin", '<% nvram_get("sc_skin"); %>');
-	}
+	var skin = '<% nvram_get("sc_skin"); %>'.toUpperCase();
+	$("#app").attr("skin", /^(ASUSWRT|ROG|TUF|TS)$/.test(skin) ? skin : "ASUSWRT");
 }
 function get_dbus_data(){
 	$.ajax({
@@ -215,8 +213,8 @@ function get_dbus_data(){
 			dbus = data.result[0];
 			conf2obj();
 			register_event();
+			get_proces_status();
 			if(dbus["tailscale_enable"] == "1"){
-				get_proces_status();
 				get_tcnets_status();
 				show_hide_element();
 			}
@@ -298,6 +296,7 @@ function get_proces_status() {
 			if(response.result){
 				var arr = response.result.split("@@");
 				E("tailscale_status").textContent = arr[0];
+				E("tailscale_mark_actual").textContent = /^(0|1)$/.test(arr[3]) ? arr[3] : "未知";
 				var state = E("tailnet_state");
 				state.textContent = arr[1] || "";
 				if (arr[2] && /^https:\/\//i.test(arr[2])) {
@@ -310,10 +309,10 @@ function get_proces_status() {
 					state.appendChild(link);
 				}
 			}
-			setTimeout("get_proces_status();", 5000);
+			if (dbus["tailscale_enable"] == "1") setTimeout(get_proces_status, 5000);
 		},
 		error: function() {
-			setTimeout("get_proces_status();", 15000);
+			if (dbus["tailscale_enable"] == "1") setTimeout(get_proces_status, 15000);
 		}
 	});
 }
@@ -599,6 +598,12 @@ function open_alist_hint(itemNum) {
 		_caption = "宣告路由表";
 		return overlib(statusmenu, OFFSETX, 20, OFFSETY, -330, RIGHT, STICKY, WIDTH, 'width', CAPTION, _caption, CLOSETITLE, '');
 	}
+	if (itemNum == 4) {
+		var hint = "默认开启，适合手机或其他设备通过这台路由器上网，并使用路由器上的透明代理。<br/><br/>"
+			+ "开启后将本机 IPv4 全局参数 net.ipv4.conf.all.src_valid_mark 设为 0，内核反查来源时会忽略数据包标记。关闭后设为 1，使用 Tailscale 1.104.7 的默认行为。<br/><br/>"
+			+ "如果通过命令行让这台路由器使用另一台 Tailscale 设备作为出口，请关闭此模式，以免 WAN 回包被丢弃。修改后点击「重启插件」生效。";
+		return overlib(hint, HAUTO, VAUTO, STICKY, WIDTH, 320, CAPTION, "透明代理兼容模式", CLOSETITLE, "关闭");
+	}
 	var tag_name = document.getElementsByTagName('a');
 	for (var i = 0; i < tag_name.length; i++)
 		tag_name[i].onmouseout = nd;
@@ -772,6 +777,13 @@ function mOut(obj){
 													<th><a onmouseover="mOver(this, 3)" onmouseout="mOut(this)" class="hintstyle" href="javascript:void(0);">互联网出口（--advertise-exit-node）</a></th>
 													<td>
 														<input type="checkbox" id="tailscale_exit_node" style="vertical-align:middle;">
+													</td>
+												</tr>
+												<tr>
+													<th><a href="javascript:void(0);" class="hintstyle" onmouseover="mOver(this, 4)" onmouseout="mOut(this)" onclick="open_alist_hint(4); return false;">透明代理兼容模式</a></th>
+													<td>
+														<label><input type="checkbox" id="tailscale_proxy_compat" checked style="vertical-align:middle;"> 启用</label>
+														<span style="margin-left:8px;">当前内核值 <code>src_valid_mark=<span id="tailscale_mark_actual">…</span></code></span>
 													</td>
 												</tr>
 											</table>

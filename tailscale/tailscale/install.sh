@@ -47,28 +47,6 @@ platform_test(){
 	fi
 }
 
-set_skin(){
-	local UI_TYPE=ASUSWRT
-	local SC_SKIN=$(nvram get sc_skin)
-	local ROG_FLAG=$(grep -o "680516" /www/form_style.css 2>/dev/null|head -n1)
-	local TUF_FLAG=$(grep -o "D0982C" /www/form_style.css 2>/dev/null|head -n1)
-	local TS_FLAG=$(grep -o "2ED9C3" /www/css/difference.css 2>/dev/null|head -n1)
-	if [ -n "${ROG_FLAG}" ];then
-		UI_TYPE="ROG"
-	fi
-	if [ -n "${TUF_FLAG}" ];then
-		UI_TYPE="TUF"
-	fi
-	if [ -n "${TS_FLAG}" ];then
-		UI_TYPE="TS"
-	fi
-
-	if [ -z "${SC_SKIN}" -o "${SC_SKIN}" != "${UI_TYPE}" ];then
-		nvram set sc_skin="${UI_TYPE}"
-		nvram commit
-	fi
-}
-
 exit_install(){
 	local state=$1
 	case $state in
@@ -124,9 +102,6 @@ install_now(){
 	for script in config fettle ncheck status tsnets; do chmod 755 "/koolshare/scripts/tailscale_$script"; done
 	chmod 755 /koolshare/init.d/N96tailscale.sh /koolshare/init.d/S96tailscale.sh
 
-	# intall different UI
-	set_skin
-
 	# set default value, incase in upgrade, newer script can't get latest key-value from web
 	if [ -z "$(dbus get tailscale_accept_routes)" ];then
 		dbus set tailscale_accept_routes="1"
@@ -134,6 +109,10 @@ install_now(){
 
 	if [ -z "$(dbus get tailscale_advertise_routes)" ];then
 		dbus set tailscale_advertise_routes="1"
+	fi
+
+	if [ -z "$(dbus get tailscale_proxy_compat)" ]; then
+		dbus set tailscale_proxy_compat=1
 	fi
 
 	if [ -z "$(dbus get tailscale_exit_node)" ];then
