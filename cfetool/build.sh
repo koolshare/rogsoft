@@ -3,7 +3,8 @@
 # build script for rogsoft project
 
 MODULE="cfetool"
-VERSION="4.7"
+VERSION="4.8"
+CHANGELOG="修复安装或更新插件时可能误改软件中心主题的问题。"
 TITLE="CFE工具箱"
 DESCRIPTION="CFE工具箱，查看CFE信息，改机器为国区"
 HOME_URL="Module_cfetool.asp"

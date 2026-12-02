@@ -3,7 +3,8 @@
 # build script for rogsoft project
 
 MODULE="swap"
-VERSION="3.0"
+VERSION="3.1"
+CHANGELOG="修复安装或更新插件时可能误改软件中心主题的问题。"
 TITLE="虚拟内存"
 DESCRIPTION="让路由器运行更稳定~"
 HOME_URL="Module_swap.asp"

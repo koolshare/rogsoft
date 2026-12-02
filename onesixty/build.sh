@@ -2,7 +2,8 @@
 
 # build script for rogsoft project
 MODULE="onesixty"
-VERSION="1.0"
+VERSION="1.1"
+CHANGELOG="修复安装或更新插件时可能误改软件中心主题的问题。"
 TITLE="RT-AX86U 160MHz"
 DESCRIPTION="让AX86U实现160MHz频宽"
 HOME_URL="Module_onesixty.asp"

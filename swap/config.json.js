@@ -1,12 +1,12 @@
 {
-"version":"2.7",
-"md5":"1f276efccd32f6a0a81f0eea9b966471",
+"version":"3.1",
+"md5":"351a4628259a5577bec3fc9338139615",
 "home_url":"Module_swap.asp",
 "title":"虚拟内存",
 "description":"让路由器运行更稳定~",
 "tags":"USB",
 "author":"sadog",
 "link":"",
-"changelog":"",
-"build_date":"2021-08-20_22:31:30"
+"changelog":"修复安装或更新插件时可能误改软件中心主题的问题。",
+"build_date":"2026-12-02_22:12:07"
 }

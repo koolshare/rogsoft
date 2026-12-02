@@ -3,7 +3,8 @@
 # build script for rogsoft project
 
 MODULE="usb2jffs"
-VERSION="2.2.0"
+VERSION="2.2.1"
+CHANGELOG="修复安装或更新插件时可能误改软件中心主题的问题。"
 TITLE="USB2JFFS"
 DESCRIPTION="使用U盘轻松挂载jffs"
 HOME_URL="Module_usb2jffs.asp"

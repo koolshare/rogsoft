@@ -2,7 +2,8 @@
 
 # build script for zerotier project
 MODULE="zerotier"
-VERSION="1.5.2"
+VERSION="1.5.3"
+CHANGELOG="修复安装或更新插件时可能误改软件中心主题的问题。"
 TITLE="ZeroTier"
 DESCRIPTION="ZeroTier 内网穿透"
 HOME_URL="Module_zerotier.asp"

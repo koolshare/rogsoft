@@ -1,12 +1,12 @@
 {
-"version":"2.1.6",
-"md5":"f2a9e7d69949a5d89cefbbe1410ad9be",
+"version":"2.2.1",
+"md5":"ab86524af6e868641bfae3eee189fb54",
 "home_url":"Module_usb2jffs.asp",
 "title":"USB2JFFS",
 "description":"使用U盘轻松挂载jffs",
 "tags":"USB",
 "author":"sadog",
 "link":"",
-"changelog":"",
-"build_date":"2023-08-02_11:44:40"
+"changelog":"修复安装或更新插件时可能误改软件中心主题的问题。",
+"build_date":"2026-12-02_22:12:07"
 }
