@@ -77,11 +77,11 @@ exit_install(){
 			echo_date "你的固件平台不能安装！！!"
 			echo_date "本插件支持机型/平台：https://github.com/koolshare/rogsoft#rogsoft"
 			echo_date "退出安装！"
-			rm -rf /tmp/${module}* >/dev/null 2>&1
+			[ "$DIR" != /tmp/tailscale ] || rm -rf /tmp/tailscale
 			exit 1
 			;;
 		0|*)
-			rm -rf /tmp/${module}* >/dev/null 2>&1
+			[ "$DIR" != /tmp/tailscale ] || rm -rf /tmp/tailscale
 			exit 0
 			;;
 	esac
@@ -90,7 +90,7 @@ exit_install(){
 install_now(){
 	# default value
 	local TITLE="Tailscale"
-	local DESCR="基于wiregurad协议的零配置内网穿透安全组网工具！"
+	local DESCR="基于WireGuard协议的零配置内网穿透安全组网工具！"
 	local PLVER=$(cat ${DIR}/version)
 
 	# stop before install
@@ -100,12 +100,14 @@ install_now(){
 	fi
 
 	# remove before install
-	rm -rf /koolshare/bin/tailscale* >/dev/null 2>&1
+	rm -f /koolshare/bin/tailscale /koolshare/bin/tailscaled /koolshare/bin/tailscale.combined
 	rm -rf /koolshare/res/icon-tailscale.png >/dev/null 2>&1
-	rm -rf /koolshare/scripts/tailscale_* >/dev/null 2>&1
+	for script in config fettle ncheck status tsnets; do
+		rm -f "/koolshare/scripts/tailscale_$script" "/koolshare/scripts/tailscale_$script.sh"
+	done
 	rm -rf /koolshare/scripts/uninstall_tailscale.sh >/dev/null 2>&1
 	rm -rf /koolshare/webs/Module_tailscale.asp >/dev/null 2>&1
-	find /koolshare/init.d -name "*tailscale*" | xargs rm -rf	
+	rm -f /koolshare/init.d/N96tailscale.sh /koolshare/init.d/S96tailscale.sh
 
 	# install file
 	echo_date "安装插件相关文件..."
@@ -118,9 +120,9 @@ install_now(){
 	cp -rf /tmp/${module}/uninstall.sh /koolshare/scripts/uninstall_${module}.sh
 
 	# Permissions
-	chmod 755 /koolshare/bin/tailscale* >/dev/null 2>&1
-	chmod 755 /koolshare/scripts/tailscale*.sh >/dev/null 2>&1
-	chmod 755 /koolshare/init.d/*tailscale.sh >/dev/null 2>&1
+	chmod 755 /koolshare/bin/tailscale.combined
+	for script in config fettle ncheck status tsnets; do chmod 755 "/koolshare/scripts/tailscale_$script"; done
+	chmod 755 /koolshare/init.d/N96tailscale.sh /koolshare/init.d/S96tailscale.sh
 
 	# intall different UI
 	set_skin

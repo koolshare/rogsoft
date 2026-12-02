@@ -297,8 +297,18 @@ function get_proces_status() {
 			//console.log(response);
 			if(response.result){
 				var arr = response.result.split("@@");
-				E("tailscale_status").innerHTML = arr[0];
-				E("tailnet_state").innerHTML = arr[1];
+				E("tailscale_status").textContent = arr[0];
+				var state = E("tailnet_state");
+				state.textContent = arr[1] || "";
+				if (arr[2] && /^https:\/\//i.test(arr[2])) {
+					var link = document.createElement("a");
+					link.href = arr[2];
+					link.target = "_blank";
+					link.rel = "noopener noreferrer";
+					link.textContent = "打开授权页面";
+					state.appendChild(document.createTextNode(" "));
+					state.appendChild(link);
+				}
 			}
 			setTimeout("get_proces_status();", 5000);
 		},
@@ -319,7 +329,9 @@ function get_tcnets_status(){
 		success: function(response){
 			//console.log(response.result);
 			if (response.result == "empty"){
-				return false;
+				E("tailscale_tcnets").style.display = "none";
+				setTimeout(get_tcnets_status, 11000);
+				return;
 			}
 			E("tailscale_tcnets").style.display = "";
 			var data = JSON.parse(Base64.decode(response.result));

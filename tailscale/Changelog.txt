@@ -1,5 +1,10 @@
-Koolshare Asuswrt-Merlin ZeroTier Changelog for HND/AXHND platform
+Koolshare Asuswrt-Merlin Tailscale Changelog for HND/AXHND platform
 ===========================================
+2.0.9
+   - 更新 Tailscale 到 1.104.7，按路由器组网功能裁剪双架构程序。
+   - 改用本地 API 获取连接状态、地址和授权链接，修复网口刷新及子网识别。
+   - 宣告出口节点时开启其所需的源地址转换（SNAT）。
+
 2.0.0 - 2.0.1
    - update	binary update to 1.78.1
 
