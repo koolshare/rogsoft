@@ -1,5 +1,9 @@
 Koolshare Asuswrt-Merlin Tailscale Changelog for HND/AXHND platform
 ===========================================
+2.0.10
+   - 出口节点优先按 fancyss 的 UDP/443 策略转发隧道流量，插件启动和 NAT 重载时自动恢复。
+   - 修复出口 DNS 的 PeerAPI 端口映射和透明代理回程路由。
+
 2.0.9
    - 更新 Tailscale 到 1.104.7，按路由器组网功能裁剪双架构程序。
    - 改用本地 API 获取连接状态、地址和授权链接，修复网口刷新及子网识别。
