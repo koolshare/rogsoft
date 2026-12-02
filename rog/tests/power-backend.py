@@ -47,10 +47,10 @@ for model in wifi6 + wifi7 + triband:
         actual = subprocess.check_output(['sh', '-c', routing], env=env, text=True)
         assert actual == expected, (odm, product, actual)
 # Keep power support in step with the MTK list maintained by the software center.
-installer = (Path(__file__).resolve().parents[2] / 'softcenter/softcenter/install.sh').read_text().splitlines()
-mtk_line = next(i for i, line in enumerate(installer) if 'local SC_URL=https://mtksoft.ddnsto.com' in line)
-center_models = re.findall(r'\$\{RO_MODEL\}" == "([^\"]+)"', installer[mtk_line - 1])
-assert center_models
+endpoint = (Path(__file__).resolve().parents[2] / 'softcenter/softcenter/bin/sc-endpoint').read_text()
+mtk_case = re.search(r'^\s*([\w|-]+)\) echo mtksoft ;;', endpoint, re.MULTILINE)
+assert mtk_case, 'MTK model list missing from sc-endpoint'
+center_models = mtk_case[1].split('|')
 for model in center_models:
     assert model in wifi6 + wifi7 + triband, model
     env = dict(os.environ, ROG_TEST_ODM=model, ROG_TEST_PRODUCT=model)

@@ -2,12 +2,13 @@
 
 # build script for rogsoft project
 MODULE="rog"
-VERSION="5.9.23"
+VERSION="5.9.24"
 TITLE="ROG工具箱"
 DESCRIPTION="一些小功能的插件"
 HOME_URL="Module_rog.asp"
 TAGS="系统 工具"
 AUTHOR="sadog"
+CHANGELOG="修复安装或更新插件时可能将 ASUSWRT 主题误设为 TUF 的问题。"
 
 # Check and include base
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"

@@ -47,28 +47,6 @@ platform_test(){
 	fi
 }
 
-set_skin(){
-	local UI_TYPE=ASUSWRT
-	local SC_SKIN=$(nvram get sc_skin)
-	local ROG_FLAG=$(grep -o "680516" /www/form_style.css 2>/dev/null|head -n1)
-	local TUF_FLAG=$(grep -o "D0982C" /www/form_style.css 2>/dev/null|head -n1)
-	local TS_FLAG=$(grep -o "2ED9C3" /www/css/difference.css 2>/dev/null|head -n1)
-	if [ -n "${TS_FLAG}" ];then
-		UI_TYPE="TS"
-	else
-		if [ -n "${TUF_FLAG}" ];then
-			UI_TYPE="TUF"
-		fi
-		if [ -n "${ROG_FLAG}" ];then
-			UI_TYPE="ROG"
-		fi	
-	fi
-	if [ -z "${SC_SKIN}" -o "${SC_SKIN}" != "${UI_TYPE}" ];then
-		nvram set sc_skin="${UI_TYPE}"
-		nvram commit
-	fi
-}
-
 exit_install(){
 	local state=$1
 	case $state in
@@ -114,9 +92,6 @@ install_now(){
 	chmod 755 /koolshare/bin/* >/dev/null 2>&1
 	chmod 755 /koolshare/scripts/rog_*.sh >/dev/null 2>&1
 	chmod 755 /koolshare/init.d/V50rog.sh >/dev/null 2>&1
-
-	# intall different UI
-	set_skin
 
 	# dbus value
 	echo_date "设置插件默认参数..."
