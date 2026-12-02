@@ -178,10 +178,8 @@ function init() {
 	get_dbus_data();
 }
 function set_skin(){
-	var SKN = '<% nvram_get("sc_skin"); %>';
-	if(SKN){
-		$("#app").attr("skin", '<% nvram_get("sc_skin"); %>');
-	}
+	var skin = '<% nvram_get("sc_skin"); %>'.toUpperCase();
+	$("#app").attr("skin", /^(ASUSWRT|ROG|TUF|TS)$/.test(skin) ? skin : "ASUSWRT");
 }
 function get_disks(){
 	require(['/require/modules/diskList.js'], function(diskList) {

@@ -2,7 +2,6 @@
 source /koolshare/scripts/base.sh
 alias echo_date='echo 【$(TZ=UTC-8 date -R +%Y年%m月%d日\ %X)】:'
 MODEL=
-UI_TYPE=ASUSWRT
 FW_TYPE_CODE=
 FW_TYPE_NAME=
 DIR=$(cd $(dirname $0); pwd)
@@ -64,28 +63,6 @@ exit_install(){
 			exit 0
 			;;
 	esac
-}
-
-set_skin(){
-	local UI_TYPE=ASUSWRT
-	local SC_SKIN=$(nvram get sc_skin)
-	local ROG_FLAG=$(grep -o "680516" /www/form_style.css 2>/dev/null|head -n1)
-	local TUF_FLAG=$(grep -o "D0982C" /www/form_style.css 2>/dev/null|head -n1)
-	local TS_FLAG=$(grep -o "2ED9C3" /www/css/difference.css 2>/dev/null|head -n1)
-	if [ -n "${ROG_FLAG}" ];then
-		UI_TYPE="ROG"
-	fi
-	if [ -n "${TUF_FLAG}" ];then
-		UI_TYPE="TUF"
-	fi
-	if [ -n "${TS_FLAG}" ];then
-		UI_TYPE="TS"
-	fi
-
-	if [ -z "${SC_SKIN}" -o "${SC_SKIN}" != "${UI_TYPE}" ];then
-		nvram set sc_skin="${UI_TYPE}"
-		nvram commit
-	fi
 }
 
 copy() {
@@ -198,9 +175,6 @@ install_now(){
 	# Permissions
 	chmod 755 /koolshare/scripts/* >/dev/null 2>&1
 	chmod 755 /koolshare/bin/* >/dev/null 2>&1
-
-	# intall different UI
-	set_skin
 
 	# dbus value
 	echo_date "设置插件默认参数..."
