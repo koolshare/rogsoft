@@ -15,6 +15,7 @@
 <link rel="stylesheet" type="text/css" href="/js/table/table.css">
 <link rel="stylesheet" type="text/css" href="/res/softcenter.css">
 <script type="text/javascript" src="/js/jquery.js"></script>
+<script type="text/javascript" src="/res/layer/layer.js"></script>
 <script type="text/javascript" src="/state.js"></script>
 <script type="text/javascript" src="/general.js"></script>
 <script type="text/javascript" src="/popup.js"></script>
@@ -200,6 +201,17 @@ input[type=button]:focus {
 var odm = '<% nvram_get("productid"); %>'
 var lan_ipaddr = "<% nvram_get(lan_ipaddr); %>"
 var params_chk = ['tailscale_enable', 'tailscale_ipv4_enable', 'tailscale_ipv6_enable', 'tailscale_advertise_routes', 'tailscale_accept_routes', 'tailscale_exit_node', 'tailscale_proxy_compat'];
+var snatState = null;
+var snatPending = false;
+var livePending = false;
+var liveSwitches = {
+	tailscale_ipv4_enable: ["ipv4", "IPv4"],
+	tailscale_ipv6_enable: ["ipv6", "IPv6"],
+	tailscale_advertise_routes: ["advertise_routes", "宣告路由表"],
+	tailscale_accept_routes: ["accept_routes", "接受路由表"],
+	tailscale_exit_node: ["exit", "互联网出口"],
+	tailscale_proxy_compat: ["compat", "透明代理兼容模式"]
+};
 var refreshAfterLog = false;
 var logTimer;
 var logRequest;
@@ -228,11 +240,15 @@ function get_dbus_data(){
 			dbus = data.result[0];
 			conf2obj();
 			register_event();
-			get_proces_status();
-			if(dbus["tailscale_enable"] == "1"){
+			if (dbus.tailscale_enable === "1") {
+				requestSnat("snat_status");
 				get_tcnets_status();
 				show_hide_element();
+			} else {
+				snatState = {on: (dbus.tailscale_snat_pending || dbus.tailscale_snat) === "1", forced: false};
+				renderSnat();
 			}
+			get_proces_status();
 		}
 	});
 }
@@ -253,7 +269,133 @@ function show_hide_element(){
 	E("tailscale_console_tr").style.display = "";
 	E("tailscale_jion_btn_div").style.display = "";
 }
+function snatForced(){
+	return snatState && snatState.forced;
+}
+function renderSnat(requested){
+	var forced = snatForced();
+	var checkbox = E("tailscale_snat");
+	checkbox.checked = forced || (typeof requested === "boolean" ? requested : snatState && snatState.on);
+	var busy = snatPending || livePending;
+	checkbox.disabled = !snatState || busy || forced;
+	Object.keys(liveSwitches).forEach(function(key){ E(key).disabled = busy; });
+	E("tailscale_enable").disabled = busy;
+	E("tailscale_jion_btn").disabled = busy;
+}
+function requestSnat(action){
+	var changing = action !== "snat_status";
+	var enable = action === "snat_on";
+	if (livePending || snatPending || (changing && (!snatState || snatForced()))) return;
+	snatPending = true;
+	var progress;
+	if (changing) {
+		var message = enable ? "SNAT开启中…" : "SNAT关闭中…";
+		renderSnat(enable);
+		progress = layer.msg(message, {icon: 16, time: 0, shade: 0.12});
+	} else {
+		renderSnat();
+	}
+	function failed(message){
+		snatPending = false;
+		snatState = null;
+		renderSnat();
+		if (changing) layer.close(progress);
+		layer.msg(message);
+		if (changing) requestSnat("snat_status");
+	}
+	$.ajax({
+		type: "POST", url: "/_api/", dataType: "json", timeout: 12000,
+		data: JSON.stringify({id: Math.floor(Math.random() * 100000000), method: "tailscale_config", params: [action], fields: {}})
+	}).done(function(response){
+		var result = response && response.result;
+		var match = /^(ready|saved):([01]):([01])$/.exec(result);
+		if (!match) {
+			failed(result === "busy" ? "插件正忙，请稍后再试。" : "无法确认 SNAT 状态，请刷新页面重试。");
+			return;
+		}
+		snatState = {on: match[2] === "1", forced: match[3] === "1"};
+		if (changing) {
+			layer.close(progress);
+			if (snatState.on === enable) {
+				window.location.reload();
+				return;
+			}
+			layer.msg(snatState.forced ? "出口节点缺少系统 IPv4 WAN NAT，SNAT 保持开启。" : "SNAT 设置未生效，请重试。");
+		}
+		snatPending = false;
+		renderSnat();
+	}).fail(function(){
+		failed("未能读取操作结果，请刷新页面重试。");
+	});
+}
+function changeLiveSetting(checkbox, name, label){
+	if (dbus.tailscale_enable !== "1" || livePending || snatPending) return;
+	var enabled = checkbox.checked;
+	var key = checkbox.id;
+	var value = enabled ? "1" : "0";
+	var previous = !enabled;
+	var verb = enabled ? "开启" : "关闭";
+	livePending = true;
+	renderSnat();
+	var progress = layer.msg(label + verb + "中…", {icon:16, time:0, shade:0.12});
+
+	function finish(message){
+		livePending = false;
+		renderSnat();
+		layer.close(progress);
+		layer.msg(message);
+	}
+	function failed(result){
+		checkbox.checked = previous;
+		var message = result === "busy" ? "插件正忙，请稍后重试。" :
+			result === "stopped" ? "插件已停止，请刷新页面。" :
+			result === "no_lan" ? "无法识别本机局域网网段，请检查 LAN 配置。" :
+			result === "unsupported" ? "当前内核未提供 src_valid_mark。" : label + "切换失败，请刷新确认。";
+		// A timeout can occur after the router applied the setting.
+		$.ajax({url:"/_api/tailscale_", dataType:"json", timeout:4000, cache:false}).done(function(data){
+			var saved = data.result && data.result[0];
+			if (saved) {
+				dbus[key] = saved[key];
+				checkbox.checked = (name === "compat" || name === "ipv4" || name === "ipv6") ? saved[key] !== "0" : saved[key] === "1";
+			}
+		}).always(function(){
+			finish(message);
+			if (name === "exit" && result !== "stopped") requestSnat("snat_status");
+		});
+	}
+	$.ajax({
+		type:"POST", url:"/_api/", dataType:"json", timeout:12000,
+		data:JSON.stringify({id:Math.floor(Math.random() * 100000000), method:"tailscale_config",
+			params:[name + (enabled ? "_on" : "_off")], fields:{}})
+	}).done(function(response){
+		var result = response && response.result;
+		var match = /^exit:([01]):([01]):([01])$/.exec(result);
+		if (name === "exit" ? !match || match[1] !== value : result !== name + ":" + value) {
+			failed(result);
+			return;
+		}
+		dbus[key] = value;
+		var message = label + "已" + verb;
+		if (name === "exit") {
+			snatState = {on:match[2] === "1", forced:match[3] === "1"};
+			if (snatState.forced) message += "，已强制开启 SNAT";
+		} else if (name === "compat") {
+			E("tailscale_mark_actual").textContent = enabled ? "0" : "1";
+		}
+		finish(message + "。");
+	}).fail(function(){ failed(); });
+}
 function register_event(){
+	Object.keys(liveSwitches).forEach(function(key){
+		$("#" + key).change(function(){
+			changeLiveSetting(this, liveSwitches[key][0], liveSwitches[key][1]);
+		});
+	});
+	$("#tailscale_snat").change(function(){
+		if (dbus.tailscale_enable === "1") {
+			requestSnat(this.checked ? "snat_on" : "snat_off");
+		}
+	});
 	$("#tailscale_enable").click(
 		function() {
 			if (dbus["tailscale_enable"] == "1"){
@@ -382,11 +524,21 @@ function tabSelect(w) {
 	active_tab = w;
 }
 function save(){
+	if (livePending || snatPending) return;
 	var dbus_new = {};
 	for (var i = 0; i < params_chk.length; i++) {
-		dbus_new[params_chk[i]] = E(params_chk[i]).checked ? '1' : '0';
+		var key = params_chk[i];
+		// Running switches are already committed individually and can change in another tab.
+		if (dbus.tailscale_enable === "1" && liveSwitches[key]) continue;
+		dbus_new[key] = E(key).checked ? '1' : '0';
 	}
 	
+	// An offline edit belongs to this form until the user starts the plugin.
+	if (dbus.tailscale_enable !== "1" && dbus_new.tailscale_enable === "1" &&
+		snatState && E("tailscale_snat").checked !== snatState.on) {
+		dbus_new.tailscale_snat_pending = E("tailscale_snat").checked ? "1" : "0";
+	}
+
 	E("tailscale_jion_btn").disabled = true;
 	var id = parseInt(Math.random() * 100000000);
 	var postData = {"id": id, "method": "tailscale_config", "params": ["web_submit"], "fields": dbus_new};
@@ -558,7 +710,8 @@ function open_alist_hint(itemNum) {
 	width = "350px";
 	if (itemNum == 1) {
 		width = "600px";
-		statusmenu = "&nbsp;&nbsp;&nbsp;&nbsp;1. 通常情况下，tailscale会自动使用你所有网络作为出口（Endpoints）备选，包括ipv4和ipv6（如果开启了ipv6的话），tailscale客户端（peer）之间进行通讯的时候，会自动选取一个网络进行直连通讯，比如当双方客户端都有公网ipv6地址时候，会利用ipv6进行通讯，如果无法通讯，会使用IPV4打洞后直连通讯。<br/><br/>"
+		statusmenu = "插件运行时，勾选或取消会立即放行或拦截对应协议的 Tailscale UDP 入站端口及 tailscale0 到本机的流量。插件关闭时，选择会在本页启动插件时应用。<br/><br/>"
+		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;1. 通常情况下，tailscale会自动使用你所有网络作为出口（Endpoints）备选，包括ipv4和ipv6（如果开启了ipv6的话），tailscale客户端（peer）之间进行通讯的时候，会自动选取一个网络进行直连通讯，比如当双方客户端都有公网ipv6地址时候，会利用ipv6进行通讯，如果无法通讯，会使用IPV4打洞后直连通讯。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;2. 一般来说，如果我们同时勾选IPV4和IPV6（如果路由器开启了ipv6的话），tailscale会自动选取速度较快的IP协议进行peer（客户端）之间的连接，所以一般情况我们将其都勾选就行了。但是也有时候tailscale客户端之间的连接会使用到速度较慢的IP协议上，此时我们可以通过勾选/去勾选右侧的IP协议，来达到强制使用特定IP协议进行tailscale客户端之间通讯的目的。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;3. 如果此时我们两台tailscale客户端都支持ipv4和ipv6，且ipv4速度非常慢（被公司单位防火墙限制等情况），而ipv6速度较好，希望tailscale能强制使用ipv6进行peer（客户端）之间的通讯，此时将IPV4选项去掉，插件会使用iptables规则丢掉tailscale相关的ipv4数据包，这样就能强制其使用ipv6。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;4. 同理，如果你希望强制使用IPV4，而不是IPV6进行客户端之间的通讯，也可以去掉ipv6选项<br/><br/>"
@@ -568,7 +721,8 @@ function open_alist_hint(itemNum) {
 	}
 	if (itemNum == 2) {
 		width = "780px";
-		statusmenu = "&nbsp;&nbsp;&nbsp;&nbsp;<b>宣告路由表</b>：将本路由器lan网段，如192.168.50.0/24，宣告给tailnet，如果其它tailscale客户端接受了此路由表，那么其它客户端可以通过192.168.50.0/24内的ip地址访问本路由器和路由器下的客户端。<br/><br/>"
+		statusmenu = "插件运行时，勾选或取消会立即应用；插件关闭时，在本页启动插件后生效。<br/><br/>"
+		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<b>宣告路由表</b>：将本路由器lan网段，如192.168.50.0/24，宣告给tailnet，如果其它tailscale客户端接受了此路由表，那么其它客户端可以通过192.168.50.0/24内的ip地址访问本路由器和路由器下的客户端。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<b>接受路由表</b>：在同一个tailnet网络下，如有其它tailscale客户端宣告了自己的路由表，可以通过此开关选择是否接受此路由表，如果接受，怎可以通过宣告的网段访问到网段内的设备。<br/><br/>"
 		statusmenu += "-------------------------------------------------------------------------------------------------------------------<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'>情形1：</font><br/><br/>"
@@ -591,7 +745,7 @@ function open_alist_hint(itemNum) {
 	}
 	if (itemNum == 3) {
 		width = "780px";
-		statusmenu = "&nbsp;&nbsp;&nbsp;&nbsp;<b>互联网出口</b>：开启该功能后，可以将其它tailscale客户端的互联网出口会切换到这台路由器，相当于VPN的功能！<br/><br/>"
+		statusmenu = "&nbsp;&nbsp;&nbsp;&nbsp;<b>互联网出口</b>：开启该功能后，可以将其它tailscale客户端的互联网出口会切换到这台路由器，相当于VPN的功能！插件运行时勾选或取消会立即更新出口宣告，插件关闭时会在本页启动时提交。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'>示例：</font><br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;1. 开启此功能后，需要将在后台（admin console）的Edit route settings处将Use as exit node选项打开。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;2. 然后需要在对应的tailscale客户端上，选择exit node作为互联网出口节点即可，比如在ios的tailscale客户端上，连上tailscale后，点击右上角三个点(...)，选择Use Exit Node，然后点击你要使用的出口即可！。<br/><br/>"
@@ -601,8 +755,16 @@ function open_alist_hint(itemNum) {
 	if (itemNum == 4) {
 		var hint = "默认开启，适合手机或其他设备通过这台路由器上网，并使用路由器上的透明代理。<br/><br/>"
 			+ "开启后将本机 IPv4 全局参数 net.ipv4.conf.all.src_valid_mark 设为 0，内核反查来源时会忽略数据包标记。关闭后设为 1，使用 Tailscale 的默认行为。<br/><br/>"
-			+ "如果通过命令行让这台路由器使用另一台 Tailscale 设备作为出口，请关闭此模式，以免 WAN 回包被丢弃。修改后点击「重启插件」生效。";
+			+ "如果通过命令行让这台路由器使用另一台 Tailscale 设备作为出口，请关闭此模式，以免 WAN 回包被丢弃。插件运行时勾选或取消会立即生效；插件关闭时，选择会在本页启动插件时提交。";
 		return overlib(hint, HAUTO, VAUTO, STICKY, WIDTH, 320, CAPTION, "透明代理兼容模式", CLOSETITLE, "关闭");
+	}
+	if (itemNum == 5) {
+		var snatHint = "SNAT（源地址转换）决定远端设备经本路由器访问局域网时，目标设备看到哪个来源 IP。<br/><br/>"
+			+ "<b>开启：</b>来源会改成本路由器的局域网 IP。例如手机通过 Tailscale 访问家中 NAS，若路由器地址是 192.168.1.1，NAS 的访问日志就会显示 192.168.1.1。NAS 会直接向路由器回包。<br/><br/>"
+			+ "<b>关闭：</b>保留请求到达本路由器时的来源 IP，方便按来源记日志或做访问控制。请确保局域网设备的回包能经本路由器返回。若目标设备也运行 Tailscale，它可能会拦截从局域网口进入、来源为 Tailscale 地址的请求。<br/><br/>"
+			+ "<b>互联网出口：</b>有系统 IPv4 WAN NAT 时，宣告出口节点后仍可手动切换。若没有这类规则（常见于 AP、中继或 AiMesh 子节点），插件会强制开启 SNAT。设备还需具备 IP 转发能力。<br/><br/>"
+			+ "首次安装默认关闭，升级保留已有设置。插件关闭时，修改会在本页启动插件时提交，刷新页面会放弃修改。插件运行时，勾选或取消后对新连接立即生效。";
+		return overlib(snatHint, HAUTO, VAUTO, STICKY, WIDTH, Math.min(380, document.documentElement.clientWidth - 24), CAPTION, "SNAT开关", CLOSETITLE, "关闭");
 	}
 	var tag_name = document.getElementsByTagName('a');
 	for (var i = 0; i < tag_name.length; i++)
@@ -755,9 +917,9 @@ function mOut(obj){
 												<tr>
 													<th><a onmouseover="mOver(this, 1)" onmouseout="mOut(this)" class="hintstyle" href="javascript:void(0);">使用网络</a></th>
 													<td>
-														ipv4
+														<label for="tailscale_ipv4_enable">IPv4</label>
 														<input type="checkbox" id="tailscale_ipv4_enable" style="vertical-align:middle;" checked="true">
-														ipv6
+														<label for="tailscale_ipv6_enable">IPv6</label>
 														<input type="checkbox" id="tailscale_ipv6_enable" style="vertical-align:middle;" checked="true">
 													</td>
 												</tr>
@@ -780,9 +942,15 @@ function mOut(obj){
 													</td>
 												</tr>
 												<tr>
-													<th><a href="javascript:void(0);" class="hintstyle" onmouseover="mOver(this, 4)" onmouseout="mOut(this)" onclick="open_alist_hint(4); return false;">透明代理兼容模式</a></th>
+													<th><a id="snat_hint" href="javascript:void(0);" class="hintstyle" onmouseover="mOver(this, 5)" onmouseout="mOut(this)" onclick="open_alist_hint(5); return false;">SNAT开关</a></th>
 													<td>
-														<label><input type="checkbox" id="tailscale_proxy_compat" checked style="vertical-align:middle;"> 启用</label>
+														<input type="checkbox" id="tailscale_snat" aria-labelledby="snat_hint" disabled style="vertical-align:middle;">
+													</td>
+												</tr>
+												<tr>
+													<th><a id="proxy_compat_hint" href="javascript:void(0);" class="hintstyle" onmouseover="mOver(this, 4)" onmouseout="mOut(this)" onclick="open_alist_hint(4); return false;">透明代理兼容模式</a></th>
+													<td>
+														<input type="checkbox" id="tailscale_proxy_compat" aria-labelledby="proxy_compat_hint" checked style="vertical-align:middle;">
 														<span style="margin-left:8px;">当前内核值 <code>src_valid_mark=<span id="tailscale_mark_actual">…</span></code></span>
 													</td>
 												</tr>

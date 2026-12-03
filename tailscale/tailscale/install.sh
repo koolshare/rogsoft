@@ -128,6 +128,11 @@ install_now(){
 	dbus set softcenter_module_${module}_title="${TITLE}"
 	dbus set softcenter_module_${module}_description="${DESCR}"
 
+	# The previous daemon has flushed its selected profile before replacement.
+	if ! /koolshare/scripts/tailscale_config snat_import; then
+		echo_date "暂未读到已有 SNAT 设置，插件启用时将从 Tailscale 重新读取。"
+	fi
+
 	# start after install
 	if [ "$(dbus get tailscale_enable)" == "1" -a -f "/koolshare/scripts/tailscale_config" ];then
 		echo_date "重新开启插件..."
