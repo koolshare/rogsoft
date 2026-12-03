@@ -100,7 +100,26 @@ i {
 input[type=button]:focus {
 	outline: none;
 }
+#LoadingBar {
+	display:flex;
+	overflow:auto;
+}
+#LoadingBar, #log_content {
+	scrollbar-width:none;
+}
+#LoadingBar::-webkit-scrollbar, #log_content::-webkit-scrollbar {
+	display:none;
+}
+#loadingBarBlock {
+	position:static;
+	margin:auto;
+	max-width:calc(100% - 16px);
+	table-layout:fixed;
+}
 #log_content {
+	box-sizing:border-box;
+	max-height:calc(100vh - 150px);
+	resize:vertical;
 	border:1px solid #000;
 	width:99%;
 	font-family:'Lucida Console';
@@ -181,19 +200,15 @@ input[type=button]:focus {
 var odm = '<% nvram_get("productid"); %>'
 var lan_ipaddr = "<% nvram_get(lan_ipaddr); %>"
 var params_chk = ['tailscale_enable', 'tailscale_ipv4_enable', 'tailscale_ipv6_enable', 'tailscale_advertise_routes', 'tailscale_accept_routes', 'tailscale_exit_node', 'tailscale_proxy_compat'];
-var	refresh_flag;
-var count_down;
+var refreshAfterLog = false;
+var logTimer;
+var logRequest;
 var myid;
 var dbus = {};
 var confs = [];
 var zt_nodes = [];
 var node_max = 0;
 var active_tab = 0;
-String.prototype.myReplace = function(f, e){
-	var reg = new RegExp(f, "g"); 
-	return this.replace(reg, e); 
-}
-
 function init() {
 	show_menu(menu_hook);
 	set_skin();
@@ -248,21 +263,21 @@ function register_event(){
 			}
 			save();
 		});	
-	$(".popup_bar_bg_ks").click(
-		function() {
-			count_down = -1;
-		});
+	$("#log_content").on("keydown", function(event) {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (event.key !== "PageUp" && event.key !== "PageDown") return;
+		event.preventDefault();
+		this.scrollTop += (event.key === "PageUp" ? -1 : 1) * this.clientHeight;
+	});
+	$("#LoadingBar").click(function() {
+		if (refreshAfterLog) {
+			clearTimeout(logTimer);
+			E("ok_button1").value = "手动关闭";
+		}
+	});
 	$(window).resize(function(){
 		var page_h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
 		var page_w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-		if($('.popup_bar_bg_ks').css("visibility") == "visible"){
-			document.scrollingElement.scrollTop = 0;
-			var log_h = E("loadingBarBlock").clientHeight;
-			var log_w = E("loadingBarBlock").clientWidth;
-			var log_h_offset = (page_h - log_h) / 2;
-			var log_w_offset = (page_w - log_w) / 2 + 90;
-			$('#loadingBarBlock').offset({top: log_h_offset, left: log_w_offset});
-		}
 		if($('#tailscale_status_div').css("visibility") == "visible"){
 			document.scrollingElement.scrollTop = 0;
 			var status_h = E("tailscale_status_div").clientHeight;
@@ -388,84 +403,69 @@ function save(){
 		}
 	});
 }
-function showWBLoadingBar(){
-	document.scrollingElement.scrollTop = 0;
-	E("loading_block_title").innerHTML = "&nbsp;&nbsp;tailscale日志信息";
-	E("LoadingBar").style.visibility = "visible";
-	var page_h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-	var page_w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-	var log_h = E("loadingBarBlock").clientHeight;
-	var log_w = E("loadingBarBlock").clientWidth;
-	var log_h_offset = (page_h - log_h) / 2;
-	var log_w_offset = (page_w - log_w) / 2 + 95;
-	$('#loadingBarBlock').offset({top: log_h_offset, left: log_w_offset});
+function stopLogUpdates(){
+	clearTimeout(logTimer);
+	if (logRequest) {
+		logRequest.abort();
+		logRequest = null;
+	}
 }
 function hideWBLoadingBar(){
+	stopLogUpdates();
 	E("LoadingBar").style.visibility = "hidden";
-	E("ok_button").style.visibility = "hidden";
-	if (refresh_flag == "1"){
+	if (refreshAfterLog) {
+		refreshAfterLog = false;
 		refreshpage();
 	}
 }
-function count_down_close() {
-	if (count_down == "0") {
+function countDownLog(seconds){
+	if (seconds === 0) {
 		hideWBLoadingBar();
+		return;
 	}
-	if (count_down < 0) {
-		E("ok_button1").value = "手动关闭"
-		return false;
-	}
-	E("ok_button1").value = "自动关闭（" + count_down + "）"
-		--count_down;
-	setTimeout("count_down_close();", 1000);
+	E("ok_button1").value = "自动关闭（" + seconds + "）";
+	logTimer = setTimeout(function(){ countDownLog(seconds - 1); }, 1000);
 }
 function get_log(flag){
-	E("ok_button").style.visibility = "hidden";
-	showWBLoadingBar();
-	if(flag == 2){
-		var TARGET_URL = '/_temp/tailscaled_log.txt'
-	}else{
-		var TARGET_URL = '/_temp/tailscale_log.txt'
-	}
-	$.ajax({
-		url: TARGET_URL,
-		type: 'GET',
-		cache:false,
-		dataType: 'text',
-		success: function(response) {
-			var retArea = E("log_content");
-			if(flag == 2){
-				retArea.value = response;
-				E("ok_button").style.visibility = "visible";
-				retArea.scrollTop = retArea.scrollHeight;
-				return false;
-			}else{
-				if (response.search("XU6J03M6") != -1) {
-					retArea.value = response.myReplace("XU6J03M6", " ");
-					E("ok_button").style.visibility = "visible";
-					retArea.scrollTop = retArea.scrollHeight;
-					if(flag == 1){
-						count_down = -1;
-						refresh_flag = 0;
-					}else{
-						count_down = 6;
-						refresh_flag = 1;
-					}
-					count_down_close();
-					return false;
+	stopLogUpdates();
+	refreshAfterLog = false;
+	E("ok_button1").value = "关闭";
+	E("loading_block_title").textContent = "Tailscale 日志信息";
+	var area = E("log_content");
+	area.value = "正在读取日志…";
+	E("LoadingBar").style.visibility = "visible";
+	E("ok_button1").focus();
+
+	function readLog(){
+		logRequest = $.ajax({
+			url: flag === 2 ? '/_temp/tailscaled_log.txt' : '/_temp/tailscale_log.txt',
+			type: 'GET',
+			cache: false,
+			dataType: 'text',
+			success: function(response) {
+				var finished = flag !== 2 && response.indexOf("XU6J03M6") !== -1;
+				var text = (finished ? response.replace(/XU6J03M6/g, "") : response) || "暂无日志信息。";
+				if (area.value !== text) {
+					var previousTop = area.scrollTop;
+					var atBottom = area.scrollHeight - area.clientHeight - previousTop <= 2;
+					area.value = text;
+					area.scrollTop = atBottom ? area.scrollHeight : previousTop;
 				}
+				if (flag === 2) return;
+				if (!finished) {
+					logTimer = setTimeout(readLog, 500);
+				} else if (flag !== 1) {
+					refreshAfterLog = true;
+					countDownLog(6);
+				}
+			},
+			error: function(xhr, status) {
+				if (status === "abort") return;
+				area.value = xhr.status === 404 ? "暂无日志信息。" : "读取日志失败，请关闭后重试。";
 			}
-			setTimeout("get_log(" + flag + ");", 500);
-			retArea.value = response.myReplace("XU6J03M6", " ");
-			retArea.scrollTop = retArea.scrollHeight;
-		},
-		error: function(xhr) {
-			E("loading_block_title").innerHTML = "暂无日志信息 ...";
-			E("log_content").value = "日志文件为空，请关闭本窗口！";
-			E("ok_button").style.visibility = "visible";
-			return false;
-		}
-	});
+		});
+	}
+	readLog();
 }
 function menu_hook(title, tab) {
 	tabtitle[tabtitle.length - 1] = new Array("", "tailscale");
@@ -647,8 +647,8 @@ function mOut(obj){
 				<div style="margin-left:15px;margin-right:15px;margin-top:10px;overflow:hidden">
 					<textarea cols="50" rows="26" wrap="on" readonly="readonly" id="log_content" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ></textarea>
 				</div>
-				<div id="ok_button" class="apply_gen" style="background:#000;visibility:hidden;">
-					<input id="ok_button1" class="button_gen" type="button" onclick="hideWBLoadingBar()" value="确定">
+				<div class="apply_gen" style="background:#000;">
+					<input id="ok_button1" class="button_gen" type="button" onclick="hideWBLoadingBar()" value="关闭">
 				</div>
 				</td>
 			</tr>

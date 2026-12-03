@@ -2,7 +2,7 @@
 set -eu
 
 MODULE="tailscale"
-VERSION="2.0.11"
+VERSION="2.0.12"
 TITLE="Tailscale"
 DESCRIPTION="基于WireGuard协议的零配置内网穿透安全组网工具！"
 HOME_URL="Module_tailscale.asp"
