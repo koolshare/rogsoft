@@ -600,7 +600,7 @@ function open_alist_hint(itemNum) {
 	}
 	if (itemNum == 4) {
 		var hint = "默认开启，适合手机或其他设备通过这台路由器上网，并使用路由器上的透明代理。<br/><br/>"
-			+ "开启后将本机 IPv4 全局参数 net.ipv4.conf.all.src_valid_mark 设为 0，内核反查来源时会忽略数据包标记。关闭后设为 1，使用 Tailscale 1.104.7 的默认行为。<br/><br/>"
+			+ "开启后将本机 IPv4 全局参数 net.ipv4.conf.all.src_valid_mark 设为 0，内核反查来源时会忽略数据包标记。关闭后设为 1，使用 Tailscale 的默认行为。<br/><br/>"
 			+ "如果通过命令行让这台路由器使用另一台 Tailscale 设备作为出口，请关闭此模式，以免 WAN 回包被丢弃。修改后点击「重启插件」生效。";
 		return overlib(hint, HAUTO, VAUTO, STICKY, WIDTH, 320, CAPTION, "透明代理兼容模式", CLOSETITLE, "关闭");
 	}
