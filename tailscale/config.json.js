@@ -1,6 +1,6 @@
 {
-"version":"2.0.14",
-"md5":"84b41525fe9096edb7b759ec999520bb",
+"version":"2.0.15",
+"md5":"2703b20916f1438a8aa0c87f195417ce",
 "home_url":"Module_tailscale.asp",
 "title":"Tailscale",
 "description":"基于WireGuard协议的零配置内网穿透安全组网工具！",
@@ -8,5 +8,5 @@
 "author":"sadog",
 "link":"",
 "changelog":"",
-"build_date":"2026-12-03_20:56:43"
+"build_date":"2026-12-04_23:55:45"
 }

@@ -196,19 +196,64 @@ input[type=button]:focus {
 #app[skin=TS] .content_status{
 	outline: 1px solid #2ed9c3;
 }
+#relay_hint:hover, #relay_hint:focus {
+	text-decoration: underline;
+}
+.tailscale-relay-guide {
+	max-height: calc(100vh - 72px);
+	overflow: auto;
+	overscroll-behavior: contain;
+	overflow-wrap: break-word;
+	line-height: 1.5;
+}
+.tailscale-relay-guide p { margin: 0 0 .6em; }
+.tailscale-relay-guide pre {
+	margin: .4em 0 .6em;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.tailscale-relay-guide a { text-decoration: underline; }
+.ts-route-options { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:24px; padding:4px 0; }
+#app .ts-route-chip {
+	display:inline-flex; align-items:center; box-sizing:border-box; max-width:100%; min-height:32px;
+	gap:7px; padding:3px 10px; border:0; border-radius:5px;
+	background:linear-gradient(135deg,rgba(48,66,93,.92),rgba(28,39,55,.96));
+	color:#fff; font-size:13px; line-height:1.35; box-shadow:0 4px 10px rgba(0,0,0,.14);
+}
+#app .ts-route-custom {
+	gap:5px; padding:3px 7px;
+	background:linear-gradient(135deg,rgba(96,74,20,.94),rgba(58,43,9,.98));
+}
+#app .ts-route-chip span, #app .ts-route-chip label { white-space:nowrap; color:inherit; background:transparent; font:inherit; }
+.ts-route-chip input[type=checkbox] { margin:0 1px; vertical-align:middle; }
+#tailscale_custom_prefixes {
+	box-sizing:border-box; width:132px; min-width:0; height:22px; padding:0 5px; margin:0;
+	color:#fff; background:rgba(0,0,0,.12); border:1px solid rgba(255,255,255,.32); border-radius:3px;
+}
+#tailscale_custom_prefixes::placeholder { color:rgba(255,255,255,.65); }
+#tailscale_custom_prefixes:focus { outline:1px solid #ffd77e; outline-offset:1px; }
+.ts-route-tip {
+	position:fixed; z-index:99999; max-width:min(320px, calc(100vw - 24px)); box-sizing:border-box;
+	padding:7px 10px; border-radius:8px; border:1px solid rgba(86,147,255,.38);
+	background:rgba(22,27,34,.96); box-shadow:0 8px 20px rgba(0,0,0,.28); color:#f5f8ff;
+	font-size:11px; line-height:1.45; pointer-events:none; overflow-wrap:break-word; text-align:left;
+}
+.ts-route-tip[hidden] { display:none; }
 </style>
 <script>
 var odm = '<% nvram_get("productid"); %>'
 var lan_ipaddr = "<% nvram_get(lan_ipaddr); %>"
-var params_chk = ['tailscale_enable', 'tailscale_ipv4_enable', 'tailscale_ipv6_enable', 'tailscale_advertise_routes', 'tailscale_accept_routes', 'tailscale_exit_node', 'tailscale_proxy_compat'];
+var params_chk = ['tailscale_enable', 'tailscale_ipv4_enable', 'tailscale_ipv6_enable', 'tailscale_advertise_routes', 'tailscale_custom_routes', 'tailscale_accept_routes', 'tailscale_exit_node', 'tailscale_peer_relay', 'tailscale_proxy_compat'];
 var snatState = null;
 var snatPending = false;
 var livePending = false;
 var liveSwitches = {
 	tailscale_ipv4_enable: ["ipv4", "IPv4"],
 	tailscale_ipv6_enable: ["ipv6", "IPv6"],
-	tailscale_advertise_routes: ["advertise_routes", "宣告路由表"],
+	tailscale_advertise_routes: ["advertise_routes", "LAN 网段宣告"],
+	tailscale_custom_routes: ["custom_routes", "自定义网段宣告"],
 	tailscale_accept_routes: ["accept_routes", "接受路由表"],
+	tailscale_peer_relay: ["relay", "Peer Relay"],
 	tailscale_exit_node: ["exit", "互联网出口"],
 	tailscale_proxy_compat: ["compat", "透明代理兼容模式"]
 };
@@ -242,13 +287,13 @@ function get_dbus_data(){
 			register_event();
 			if (dbus.tailscale_enable === "1") {
 				requestSnat("snat_status");
-				get_tcnets_status();
+
 				show_hide_element();
 			} else {
 				snatState = {on: (dbus.tailscale_snat_pending || dbus.tailscale_snat) === "1", forced: false};
 				renderSnat();
 			}
-			get_proces_status();
+			getStatusSnapshot();
 		}
 	});
 }
@@ -259,6 +304,8 @@ function conf2obj(){
 		}
 	}
 
+	E("tailscale_lan_label").textContent = dbus.tailscale_lan_cidr || "待获取";
+	E("tailscale_custom_prefixes").value = (dbus.tailscale_custom_prefixes || "").split(",").join("; ");
 	if (dbus["tailscale_version"]){
 		E("tailscale_version").innerHTML = " - " + dbus["tailscale_version"];
 	}
@@ -279,6 +326,7 @@ function renderSnat(requested){
 	var busy = snatPending || livePending;
 	checkbox.disabled = !snatState || busy || forced;
 	Object.keys(liveSwitches).forEach(function(key){ E(key).disabled = busy; });
+	E("tailscale_custom_prefixes").disabled = busy;
 	E("tailscale_enable").disabled = busy;
 	E("tailscale_jion_btn").disabled = busy;
 }
@@ -328,16 +376,32 @@ function requestSnat(action){
 		failed("未能读取操作结果，请刷新页面重试。");
 	});
 }
-function changeLiveSetting(checkbox, name, label){
+function customRouteArgument() {
+	var text = E("tailscale_custom_prefixes").value.trim();
+	if (!text) return "list_";
+	var items = text.split(";").map(function(item){ return item.trim(); });
+	if (items.some(function(item){ return !/^[0-9a-fA-F:.\/]+$/.test(item); })) return null;
+	return "list_" + items.join(",");
+}
+function routeFormatMessage(){
+	layer.msg("请输入有效的 IP 或 CIDR，多个条目用英文分号分隔。默认路由请使用互联网出口开关。");
+}
+function changeLiveSetting(checkbox, name, label, editing){
 	if (dbus.tailscale_enable !== "1" || livePending || snatPending) return;
 	var enabled = checkbox.checked;
 	var key = checkbox.id;
 	var value = enabled ? "1" : "0";
-	var previous = !enabled;
+	var previous = editing ? enabled : !enabled;
+	var args = [name + (enabled ? "_on" : "_off")];
+	if (name === "custom_routes" && enabled) {
+		var arg = customRouteArgument();
+		if (!arg || arg === "list_") { checkbox.checked = previous; routeFormatMessage(); return; }
+		args.push(arg);
+	}
 	var verb = enabled ? "开启" : "关闭";
 	livePending = true;
 	renderSnat();
-	var progress = layer.msg(label + verb + "中…", {icon:16, time:0, shade:0.12});
+	var progress = layer.msg(label + (editing ? "更新" : verb) + "中…", {icon:16, time:0, shade:0.12});
 
 	function finish(message){
 		livePending = false;
@@ -347,10 +411,12 @@ function changeLiveSetting(checkbox, name, label){
 	}
 	function failed(result){
 		checkbox.checked = previous;
-		var message = result === "busy" ? "插件正忙，请稍后重试。" :
+		var message = routeRejectMessage(result) || (result === "busy" ? "插件正忙，请稍后重试。" :
 			result === "stopped" ? "插件已停止，请刷新页面。" :
+			result === "invalid_routes" ? "网段无效，或包含 /0 默认路由，请检查 IP 和掩码。" :
 			result === "no_lan" ? "无法识别本机局域网网段，请检查 LAN 配置。" :
-			result === "unsupported" ? "当前内核未提供 src_valid_mark。" : label + "切换失败，请刷新确认。";
+			result === "unsupported" ? "当前内核未提供 src_valid_mark。" :
+			name === "relay" ? "Peer Relay 切换失败，请检查 UDP 40000 是否被占用及插件日志。" : label + "切换失败，请刷新确认。");
 		// A timeout can occur after the router applied the setting.
 		$.ajax({url:"/_api/tailscale_", dataType:"json", timeout:4000, cache:false}).done(function(data){
 			var saved = data.result && data.result[0];
@@ -366,16 +432,23 @@ function changeLiveSetting(checkbox, name, label){
 	$.ajax({
 		type:"POST", url:"/_api/", dataType:"json", timeout:12000,
 		data:JSON.stringify({id:Math.floor(Math.random() * 100000000), method:"tailscale_config",
-			params:[name + (enabled ? "_on" : "_off")], fields:{}})
+			params:args, fields:{}})
 	}).done(function(response){
 		var result = response && response.result;
 		var match = /^exit:([01]):([01]):([01])$/.exec(result);
-		if (name === "exit" ? !match || match[1] !== value : result !== name + ":" + value) {
+		var custom = name === "custom_routes" && /^custom_routes:([01]):([0-9a-fA-F:,./]*)$/.exec(result);
+		var ok = name === "custom_routes" ? custom && custom[1] === value :
+			name === "exit" ? match && match[1] === value : result === name + ":" + value;
+		if (!ok) {
 			failed(result);
 			return;
 		}
 		dbus[key] = value;
-		var message = label + "已" + verb;
+		if (custom) {
+			dbus.tailscale_custom_prefixes = custom[2];
+			E("tailscale_custom_prefixes").value = custom[2].split(",").join("; ");
+		}
+		var message = label + "已" + (editing ? "更新" : verb);
 		if (name === "exit") {
 			snatState = {on:match[2] === "1", forced:match[3] === "1"};
 			if (snatState.forced) message += "，已强制开启 SNAT";
@@ -385,11 +458,39 @@ function changeLiveSetting(checkbox, name, label){
 		finish(message + "。");
 	}).fail(function(){ failed(); });
 }
+function bindRouteTips(){
+	var chips = $(".ts-route-chip");
+	function hide(){ $(".ts-route-tip").prop("hidden", true); }
+	function show(event){
+		var tip = E(this.getAttribute("data-route-tip"));
+		var keyboard = event.type === "focusin", rect = this.getBoundingClientRect();
+		var x = keyboard ? rect.left : event.clientX, y = keyboard ? rect.bottom : event.clientY;
+		if (tip.hidden) { hide(); tip.hidden = false; }
+		tip.style.left = Math.max(10, Math.min(x + 16, window.innerWidth - tip.offsetWidth - 12)) + "px";
+		tip.style.top = Math.max(10, Math.min(y + (keyboard ? 5 : 18), window.innerHeight - tip.offsetHeight - 12)) + "px";
+	}
+	chips.on("mouseenter mousemove focusin", show).on("mouseleave focusout", hide);
+	chips.on("keydown", function(e){ if (e.key === "Escape" || e.keyCode === 27) hide(); });
+	$(window).on("scroll resize", hide);
+}
+function routeRejectMessage(result){
+	var prefix = "route_rejected:";
+	if (typeof result !== "string" || result.indexOf(prefix) !== 0) return "";
+	return result.slice(prefix.length).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function register_event(){
+	bindRouteTips();
 	Object.keys(liveSwitches).forEach(function(key){
 		$("#" + key).change(function(){
 			changeLiveSetting(this, liveSwitches[key][0], liveSwitches[key][1]);
 		});
+	});
+	$("#tailscale_custom_prefixes").on("keydown", function(event){
+		if (event.keyCode !== 13) return;
+		event.preventDefault();
+		var box = E("tailscale_custom_routes");
+		if (box.checked && dbus.tailscale_enable === "1") changeLiveSetting(box, "custom_routes", "自定义网段宣告", true);
 	});
 	$("#tailscale_snat").change(function(){
 		if (dbus.tailscale_enable === "1") {
@@ -439,76 +540,94 @@ function register_event(){
 	});
 
 }
-function get_proces_status() {
-	var id = parseInt(Math.random() * 100000000);
-	var postData = {"id": id, "method": "tailscale_fettle", "params":[], "fields": ""};
-	$.ajax({
-		type: "POST",
-		cache: false,
-		url: "/_api/",
-		data: JSON.stringify(postData),
-		dataType: "json",
-		success: function(response) {
-			//console.log(response);
-			if(response.result){
-				var arr = response.result.split("@@");
-				E("tailscale_status").textContent = arr[0];
-				E("tailscale_mark_actual").textContent = /^(0|1)$/.test(arr[3]) ? arr[3] : "未知";
-				var state = E("tailnet_state");
-				state.textContent = arr[1] || "";
-				if (arr[2] && /^https:\/\//i.test(arr[2])) {
-					var link = document.createElement("a");
-					link.href = arr[2];
-					link.target = "_blank";
-					link.rel = "noopener noreferrer";
-					link.textContent = "打开授权页面";
-					state.appendChild(document.createTextNode(" "));
-					state.appendChild(link);
-				}
-			}
-			if (dbus["tailscale_enable"] == "1") setTimeout(get_proces_status, 5000);
-		},
-		error: function() {
-			if (dbus["tailscale_enable"] == "1") setTimeout(get_proces_status, 15000);
-		}
-	});
+function copyDiagnosticSummary(){
+    var button = E("tailscale_diag_copy"), box = E("tailscale_diag_text");
+    function copyText(){
+        function fallback(){
+            box.focus();
+            box.select();
+            var copied = false;
+            try { copied = document.execCommand("copy"); } catch (ignored) {}
+            layer.msg(copied ? "诊断摘要已复制" : "已选中摘要，可长按或按 Ctrl+C 复制");
+        }
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(box.value).then(function(){ layer.msg("诊断摘要已复制"); }, fallback);
+        } else { fallback(); }
+    }
+    if (button.disabled) return;
+    button.disabled = true;
+    $.ajax({
+        type: "POST", url: "/_api/", dataType: "json", timeout: 12000,
+        data: JSON.stringify({id: Math.floor(Math.random()*99999999)+1, method:"tailscale_config", params:["diagnostics"], fields:""}),
+        success: function(response){
+            try {
+                var bytes = atob(response.result), encoded = "";
+                for (var i=0; i<bytes.length; i++) {
+                    encoded += "%" + ("0" + bytes.charCodeAt(i).toString(16)).slice(-2);
+                }
+                var summary = decodeURIComponent(encoded);
+                if (summary.indexOf("Tailscale 诊断摘要") !== 0) throw new Error();
+                box.value = summary;
+                E("tailscale_diag_preview").style.display = "";
+                copyText();
+            } catch (ignored) { layer.msg("诊断摘要读取失败，请重试"); }
+        },
+        error: function(){ layer.msg("读取诊断摘要超时或连接失败"); },
+        complete: function(){ button.disabled = false; }
+    });
 }
-function get_tcnets_status(){
-	var id = parseInt(Math.random() * 100000000);
-	var postData = {"id": id, "method": "tailscale_tsnets", "params":[1], "fields": ""};
+
+
+function formatTrafficBytes(bytes) {
+	var value = Number(bytes), units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"], i = 0;
+	while (value >= 1024 && i < units.length - 1) {
+		value /= 1024;
+		i++;
+	}
+	return (i ? value.toFixed(1) : value) + " " + units[i];
+}
+function renderStatusSnapshot(sample) {
+	E("tailscale_status").textContent = sample.pid ?
+		"tailscaled " + sample.version + " 运行中（PID：" + sample.pid + "）" : "tailscaled 进程未运行";
+	E("tailscale_mark_actual").textContent = /^(0|1)$/.test(sample.mark) ? sample.mark : "未知";
+	var state = E("tailnet_state");
+	var labels = {Running:"已连接", NeedsLogin:"等待登录授权", NeedsMachineAuth:"等待管理员批准此设备", Stopped:"已停止连接"};
+	state.textContent = sample.pid ? (labels[sample.state] || "正在连接…") : "已停止";
+	if (sample.state === "NeedsLogin" && /^https:\/\//i.test(sample.authURL)) {
+		var link = document.createElement("a");
+		link.href = sample.authURL;
+		link.target = "_blank";
+		link.rel = "noopener noreferrer";
+		link.textContent = "打开授权页面";
+		state.appendChild(document.createTextNode(" "));
+		state.appendChild(link);
+	}
+	var interfaces = sample.interfaces, table = E("tailscale_tcnets_status");
+	E("tailscale_tcnets").style.display = interfaces.length ? "" : "none";
+	while (table.rows.length > 2) table.deleteRow(-1);
+	for (var i = 0; i < interfaces.length; i++) {
+		var item = interfaces[i], row = table.insertRow(-1);
+		[item.name, item.ip, formatTrafficBytes(item.rx), formatTrafficBytes(item.tx)].forEach(function(value) {
+			row.insertCell(-1).textContent = value;
+		});
+	}
+}
+function getStatusSnapshot() {
+	var retry = 15000;
 	$.ajax({
-		type: "POST",
-		cache: false,
-		url: "/_api/",
-		data: JSON.stringify(postData),
-		dataType: "json",
-		success: function(response){
-			//console.log(response.result);
-			if (response.result == "empty"){
-				E("tailscale_tcnets").style.display = "none";
-				setTimeout(get_tcnets_status, 11000);
-				return;
+		type: "POST", url: "/_api/", dataType: "json", timeout: 8000,
+		data: JSON.stringify({id: Math.floor(Math.random()*99999999)+1, method:"tailscale_fettle", params:["snapshot"], fields:""}),
+		success: function(response) {
+			try {
+				var sample = JSON.parse(Base64.decode(response.result));
+				renderStatusSnapshot(sample);
+				retry = 5000;
+			} catch (err) {
+				E("tailnet_state").textContent = "状态读取失败，等待重试";
 			}
-			E("tailscale_tcnets").style.display = "";
-			var data = JSON.parse(Base64.decode(response.result));
-			//console.log(data)
-			$("#tailscale_tcnets_status").find("tr:gt(1)").remove();
-			var code = ''
-			for (var field in data) {
-				var f = data[field];
-				code = code + '<tr>';
-				code = code + '<td>' + f.if + '</td>';
-				code = code + '<td>' + f.ip + '</td>';
-				code = code + '<td>' + f.rx + '</td>';
-				code = code + '<td>' + f.tx + '</td>';
-				code = code + '</tr>';
-			}
-			$('#tailscale_tcnets_status tr:last').after(code);
-			setTimeout("get_tcnets_status();", 11000);
 		},
-		error: function(XmlHttpRequest, textStatus, errorThrown){
-			console.log(XmlHttpRequest.responseText);
-			setTimeout("get_tcnets_status();", 20000);
+		complete: function() {
+			if (dbus.tailscale_enable === "1") setTimeout(getStatusSnapshot, retry);
 		}
 	});
 }
@@ -525,7 +644,35 @@ function tabSelect(w) {
 }
 function save(){
 	if (livePending || snatPending) return;
+	if (dbus.tailscale_enable === "1") { submitSettings(); return; }
+	var arg = customRouteArgument();
+	// An unused draft saved by an older release must not prevent startup.
+	if (!E("tailscale_custom_routes").checked && arg === "list_" + (dbus.tailscale_custom_prefixes || "")) {
+		submitSettings(); return;
+	}
+	if (!arg || (E("tailscale_custom_routes").checked && arg === "list_")) {
+		E("tailscale_enable").checked = false; routeFormatMessage(); return;
+	}
+	var compareLan = E("tailscale_advertise_routes").checked && E("tailscale_custom_routes").checked;
+	livePending = true;
+	renderSnat();
+	$.ajax({type:"POST", url:"/_api/", dataType:"json", timeout:8000,
+		data:JSON.stringify({id:Math.floor(Math.random()*99999999)+1,method:"tailscale_config",params:["route_validate",arg,compareLan ? "1" : "0"],fields:{}})
+	}).done(function(reply){
+		var valid = /^routes:([0-9a-fA-F:,./]*)$/.exec(reply.result);
+		if (valid) submitSettings(valid[1]);
+		else {
+			E("tailscale_enable").checked = false;
+			var reason = routeRejectMessage(reply.result);
+			if (reason) layer.msg(reason); else routeFormatMessage();
+		}
+	}).fail(function(){
+		E("tailscale_enable").checked = false; layer.msg("无法校验自定义网段，请重试。");
+	}).always(function(){ livePending = false; renderSnat(); });
+}
+function submitSettings(customPrefixes){
 	var dbus_new = {};
+	if (typeof customPrefixes === "string") dbus_new.tailscale_custom_prefixes = customPrefixes;
 	for (var i = 0; i < params_chk.length; i++) {
 		var key = params_chk[i];
 		// Running switches are already committed individually and can change in another tab.
@@ -758,6 +905,12 @@ function open_alist_hint(itemNum) {
 			+ "如果通过命令行让这台路由器使用另一台 Tailscale 设备作为出口，请关闭此模式，以免 WAN 回包被丢弃。插件运行时勾选或取消会立即生效；插件关闭时，选择会在本页启动插件时提交。";
 		return overlib(hint, HAUTO, VAUTO, STICKY, WIDTH, 320, CAPTION, "透明代理兼容模式", CLOSETITLE, "关闭");
 	}
+	if (itemNum == 6) {
+		var relayHint = E("peer_relay_help").innerHTML;
+		var viewportWidth = document.documentElement.clientWidth;
+		var relayWidth = Math.min(900, viewportWidth - 32);
+		return overlib(relayHint, RELX, Math.round((viewportWidth - relayWidth) / 2), RELY, 12, STICKY, WIDTH, relayWidth, CAPTION, "Peer Relay", CLOSETITLE, "关闭");
+	}
 	if (itemNum == 5) {
 		var snatHint = "SNAT（源地址转换）决定远端设备经本路由器访问局域网时，目标设备看到哪个来源 IP。<br/><br/>"
 			+ "<b>开启：</b>来源会改成本路由器的局域网 IP。例如手机通过 Tailscale 访问家中 NAS，若路由器地址是 192.168.1.1，NAS 的访问日志就会显示 192.168.1.1。NAS 会直接向路由器回包。<br/><br/>"
@@ -912,6 +1065,8 @@ function mOut(obj){
 													<td>
 														<a type="button" id="tailscale_status" class="ks_btn" onclick="tailscale_status();" target="_blank" style="margin-left:2px;cursor:pointer;">tailscale status</a>
 														<a type="button" id="tailscale_netcheck" class="ks_btn" onclick="tailscale_netcheck();" target="_blank" style="margin-left:2px;cursor:pointer;">tailscale netcheck</a>
+                                                        <!-- <button type="button" id="tailscale_diag_copy" class="ks_btn" onclick="copyDiagnosticSummary()">复制诊断摘要</button> -->
+                                                        <div id="tailscale_diag_preview" style="display:none;margin-top:6px"><textarea id="tailscale_diag_text" readonly aria-label="诊断摘要" rows="8" style="width:96%;font-size:12px"></textarea></div>
 													</td>
 												</tr>
 												<tr>
@@ -926,7 +1081,17 @@ function mOut(obj){
 												<tr>
 													<th><a onmouseover="mOver(this, 2)" onmouseout="mOut(this)" class="hintstyle" href="javascript:void(0);">宣告路由表（--advertise-routes）</a></th>
 													<td>
-														<input type="checkbox" id="tailscale_advertise_routes" style="vertical-align:middle;" checked="true">
+														<div class="ts-route-options">
+															<label class="ts-route-chip" data-route-tip="ts-route-lan-tip">
+																<span>LAN 网段 <span id="tailscale_lan_label">待获取</span></span>
+																<input type="checkbox" id="tailscale_advertise_routes" aria-describedby="ts-route-lan-tip" checked>
+															</label>
+															<span class="ts-route-chip ts-route-custom" data-route-tip="ts-route-custom-tip">
+																<label for="tailscale_custom_prefixes">自定义网段</label>
+																<input type="text" id="tailscale_custom_prefixes" aria-describedby="ts-route-custom-tip" class="input_20_table" spellcheck="false" autocomplete="off" placeholder="192.168.1.1/32">
+																<input type="checkbox" id="tailscale_custom_routes" aria-describedby="ts-route-custom-tip" aria-label="宣告自定义网段">
+															</span>
+														</div>
 													</td>
 												</tr>
 												<tr>
@@ -940,6 +1105,10 @@ function mOut(obj){
 													<td>
 														<input type="checkbox" id="tailscale_exit_node" style="vertical-align:middle;">
 													</td>
+												</tr>
+												<tr>
+													<th><a id="relay_hint" href="javascript:void(0);" class="hintstyle" onmouseover="open_alist_hint(6)" onclick="open_alist_hint(6); return false;">Peer Relay</a></th>
+													<td><input type="checkbox" id="tailscale_peer_relay" aria-labelledby="relay_hint" style="vertical-align:middle;"></td>
 												</tr>
 												<tr>
 													<th><a id="snat_hint" href="javascript:void(0);" class="hintstyle" onmouseover="mOver(this, 5)" onmouseout="mOut(this)" onclick="open_alist_hint(5); return false;">SNAT开关</a></th>
@@ -1014,7 +1183,38 @@ function mOut(obj){
 			<td width="10" align="center" valign="top"></td>
 		</tr>
 	</table>
+	<div id="peer_relay_help" style="display:none">
+		<div class="tailscale-relay-guide" onclick="event.stopPropagation()" tabindex="0" aria-label="Peer Relay 配置与验证">
+			<p>开启后，本路由器可为同一 Tailnet 内的两台设备转发加密流量。两端优先直连，无法直连时才会尝试中继。此项默认关闭，插件运行时切换立即生效。</p>
+			<p><strong>1. 开启中继并检查端口</strong><br>在充当中继的路由器上勾选 Peer Relay。通信两端都要能到达它的 UDP 40000 端口。如果路由器在上级 NAT 后，请检查上级的防火墙和端口转发。</p>
+			<p><strong>2. 在 Tailscale 后台添加授权</strong><br>以管理员身份打开 <a href="https://console.tailscale.com/admin/acls/file" target="_blank" rel="noopener noreferrer">Access controls → JSON editor</a>，在现有策略中查找 <code>"grants"</code>。方括号 <code>[ ]</code> 表示数组，可以放多项；花括号 <code>{ }</code> 表示对象。最外层的对象是整份策略，<code>grants</code> 数组里的每个对象是一条授权规则。</p>
+			<p><strong>还没有 grants：</strong>在整份策略最后一个 <code>}</code> 前，加入示例中从 <code>"grants": [</code> 到配对的 <code>]</code> 这一段。<br>
+			<strong>已经有 grants：</strong>找到它配对的 <code>]</code>，在这个括号前只追加示例中包含 <code>src</code>、<code>dst</code>、<code>app</code> 的那一个 <code>{ … }</code>。如果原来是 <code>"grants": []</code>，把这条规则放在空方括号中即可。</p>
+			<p>已有内容和新增内容之间用一个英文逗号 <code>,</code> 隔开。下面展示规则在策略中的位置，<code>//</code> 后面是注释。保留已有规则和其他设置，换成自己 Machines 页面上的 Tailscale IP 后再保存。</p>
+<pre>{
+  // 保留原有的 "acls"、"ssh"、"derpMap" 等设置
+  // 此处演示新增 "grants" 数组的位置
+  "grants": [
+    {
+      "src": ["100.91.181.19", "100.110.207.101"],
+      "dst": ["100.85.28.50", "100.114.147.36"],
+      "app": {"tailscale.com/cap/relay": []}
+    }
+  ]
+}</pre>
+			<p><strong>src 填谁？</strong>填允许借用中继的设备。这里 OFFICE（<code>100.91.181.19</code>）要访问 AX89X（<code>100.110.207.101</code>），示例把通信两端都列入 <code>src</code>。<br>
+			<strong>dst 填谁？</strong>填已开启 Peer Relay、可提供中继的路由器。这里是 BE88U（<code>100.85.28.50</code>）和 GS7（<code>100.114.147.36</code>）。只有一台中继时，方括号里只留它的地址。</p>
+			<p><code>"tailscale.com/cap/relay": []</code> 授予使用中继的权限，这里的空数组表示无需填写参数。OFFICE 能访问 AX89X 上的哪些服务，仍由原有访问规则决定。</p>
+			<p><strong>3. 确认流量实际走哪条路</strong><br>在 OFFICE 上测试 AX89X 的 Tailscale IP，并在访问 AX89X 的服务时查看它在 <code>tailscale status</code> 中的状态行。</p>
+<pre>tailscale ping --c=5 --until-direct=false 100.110.207.101
+tailscale status</pre>
+			<p>看到 <code>peer-relay</code> 表示这段流量经过自建中继。<code>direct</code> 表示两端已直连，属于正常结果。<code>relay</code> 或 <code>via DERP(...)</code> 表示当时走 Tailscale 的 DERP，可在传输期间再查一次。</p>
+			<p>要确认具体是哪台路由器在转发，可在该路由器上运行 <code>tailscale debug peer-relay-sessions</code>，在 OFFICE 与 AX89X 持续传输时再次运行，查看对应会话的收发计数是否增长。</p>
+		</div>
+	</div>
 	<div id="footer"></div>
+<div id="ts-route-lan-tip" class="ts-route-tip" role="tooltip" hidden>勾选后宣告本机整个 LAN 网段，请在 Tailscale 管理控制台批准该子网路由。只想共享 LAN 里的一台 NAS 时，请取消勾选此项，在自定义网段中填写 NAS 的地址。</div>
+<div id="ts-route-custom-tip" class="ts-route-tip" role="tooltip" hidden>多个网段用英文分号 ; 分隔。IPv4 限私有地址 /24～/32，IPv6 限本地 ULA（fd00::/8）/64～/128，排除 Tailscale 自用段。单个 IP 自动补 /32 或 /128。单独勾选此项可以只宣告 LAN 内的一台主机，同时勾选 LAN 网段时两者不能重叠。运行时按 Enter 应用修改，取消勾选会保留列表；新路由需在 Tailscale 后台批准。</div>
 </body>
 </html>
 
