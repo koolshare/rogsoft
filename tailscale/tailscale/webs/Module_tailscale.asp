@@ -870,7 +870,7 @@ function open_alist_hint(itemNum) {
 		width = "780px";
 		statusmenu = "插件运行时，勾选或取消会立即应用；插件关闭时，在本页启动插件后生效。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<b>宣告路由表</b>：将本路由器lan网段，如192.168.50.0/24，宣告给tailnet，如果其它tailscale客户端接受了此路由表，那么其它客户端可以通过192.168.50.0/24内的ip地址访问本路由器和路由器下的客户端。<br/><br/>"
-		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<b>接受路由表</b>：在同一个tailnet网络下，如有其它tailscale客户端宣告了自己的路由表，可以通过此开关选择是否接受此路由表，如果接受，怎可以通过宣告的网段访问到网段内的设备。<br/><br/>"
+		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<b>接受路由表</b>：在同一个tailnet网络下，如有其它tailscale客户端宣告了自己的路由表，可以通过此开关选择是否接受此路由表，开启后可访问对端已获批的子网。与本机 WAN 直连网段重叠的目的地址优先经 WAN 访问，其余子网仍走 Tailscale。<br/><br/>"
 		statusmenu += "-------------------------------------------------------------------------------------------------------------------<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'>情形1：</font><br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;假如你此路由器在A地，lan网段为192.168.50.0/24，lan网段里包含：路由器本身：192.168.50.1，一台电脑PC-1：192.168.50.23，一台NAS：192.168.50.55，此时打开宣告路由表开关，则此网段信息:192.168.50.0/24就会被告知到tailnet（tailscale局域网）。<br/><br/>"
@@ -884,7 +884,7 @@ function open_alist_hint(itemNum) {
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;2. 即使在客户端处开启了宣告路由表，还需要在后台（admin console）的Edit route settings处确认开启才能生效！<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;3. 如果你在有多个客户端需要开启宣告路由表，请一定保证每个路由表都是不同网段，不然会导致路由表冲突使得设备无法登陆后台且无法上网！<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;4. 当然你也可以将宣告路由表功能保持开启，如遇到冲突，可以在控制台不允许该路由表即可！<br/><br/>"
-		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;5. 如果你的上级路由开启了tailscale且宣告了路由表，下级路由器运行tailscale请不要接受路由表，不然也会出现路由表冲突导致无法上网！<br/><br/>"
+		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;5. 例如上级路由宣告 192.168.3.0/24，而本机 WAN 也在此网段，访问上级网关 192.168.3.1 会继续走 WAN。WAN 换网段后保护会自动更新；关闭接受路由表或停用插件会清理保护规则。<br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'>提示！</font><br/><br/>"
 		statusmenu += "&nbsp;&nbsp;&nbsp;&nbsp;1. 如果你开启插件后发现无法上网了，请关闭接受路由表选项！<br/><br/>"
 		_caption = "宣告路由表";
