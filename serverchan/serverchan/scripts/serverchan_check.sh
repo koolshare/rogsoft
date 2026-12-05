@@ -1,5 +1,11 @@
 #!/bin/sh
 source /koolshare/scripts/base.sh
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "${SCRIPT_DIR}/serverchan_api.sh" ]; then
+    . "${SCRIPT_DIR}/serverchan_api.sh"
+elif [ -f "/koolshare/scripts/serverchan_api.sh" ]; then
+    . "/koolshare/scripts/serverchan_api.sh"
+fi
 eval $(dbus export serverchan_)
 model=$(nvram get model)
 if [ "${serverchan_config_ntp}" == "" ]; then
@@ -463,10 +469,12 @@ serverchan_send_content=$(cat ${serverchan_info_text})
 sckey_nu=$(dbus list serverchan_config_sckey | sort -n -t "_" -k 4 | cut -d "=" -f 1 | cut -d "_" -f 4)
 for nu in ${sckey_nu}; do
     serverchan_config_sckey=$(dbus get serverchan_config_sckey_${nu})
-    url="https://sctapi.ftqq.com/${serverchan_config_sckey}.send"
-    result=$(wget --no-check-certificate --post-data "text=${serverchan_send_title}&desp=${serverchan_send_content}" -qO- ${url})
-    if [ -n $(echo $result | grep "success") ]; then
+    serverchan_send "${serverchan_config_sckey}" "${serverchan_send_title}" "${serverchan_send_content}"
+    send_rc=$?
+    if [ "${send_rc}" -eq 0 ]; then
         [ "${serverchan_info_logger}" == "1" ] && logger "[ServerChan]: 路由器状态信息推送到 SCKEY No.${nu} 成功！"
+    elif [ "${send_rc}" -eq 2 ]; then
+        [ "${serverchan_info_logger}" == "1" ] && logger "[ServerChan]: 路由器状态信息推送到 SCKEY No.${nu} 失败：SendKey 格式无效！"
     else
         [ "${serverchan_info_logger}" == "1" ] && logger "[ServerChan]: 路由器状态信息推送到 SCKEY No.${nu} 失败，请检查网络及配置！"
     fi
