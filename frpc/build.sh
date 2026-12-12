@@ -4,14 +4,14 @@ set -e
 # build script for rogsoft project
 
 MODULE="frpc"
-VERSION="2.4"
+VERSION="3.0"
 TITLE="frpc内网穿透"
 DESCRIPTION="支持多种协议的内网穿透软件"
 HOME_URL="Module_frpc.asp"
 TAGS="网络 穿透"
 AUTHOR="clang"
 LINK="https://github.com/fatedier/frp"
-CHANGELOG=""
+CHANGELOG="升级 frpc 核心至 v0.72.1；简单模式全面改用 TOML 配置，新增 wireProtocol v2、TLS 开关、clientID、连接池、单规则启用开关及 xtcp/sudp 支持；自定义配置自动识别 TOML/INI/YAML/JSON 并引入 frpc verify 启动前校验；重绘现代页面并适配 ASUSWRT/ROG/TS/TUF 四套皮肤。"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 

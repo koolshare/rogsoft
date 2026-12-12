@@ -2,162 +2,76 @@
 . /koolshare/scripts/base.sh
 alias echo_date='echo 【$(TZ=UTC-8 date -R +%Y年%m月%d日\ %X)】:'
 
-MODEL=
-UI_TYPE=ASUSWRT
-FW_TYPE_CODE=
-FW_TYPE_NAME=
-
 DIR="$(cd "$(dirname "$0")" && pwd)"
 module="${DIR##*/}"
 
-get_model(){
-	local ODMPID=$(nvram get odmpid)
-	local PRODUCTID=$(nvram get productid)
-	if [ -n "${ODMPID}" ];then
-		MODEL="${ODMPID}"
-	else
-		MODEL="${PRODUCTID}"
-	fi
-}
-
-get_fw_type() {
-	local KS_TAG=$(nvram get extendno|grep koolshare)
-	if [ -d "/koolshare" ];then
-		if [ -n "${KS_TAG}" ];then
-			FW_TYPE_CODE="2"
-			FW_TYPE_NAME="koolshare官改固件"
-		else
-			FW_TYPE_CODE="4"
-			FW_TYPE_NAME="koolshare梅林改版固件"
-		fi
-	else
-		if [ "$(uname -o|grep Merlin)" ];then
-			FW_TYPE_CODE="3"
-			FW_TYPE_NAME="梅林原版固件"
-		else
-			FW_TYPE_CODE="1"
-			FW_TYPE_NAME="华硕官方固件"
-		fi
-	fi
-}
-
-get_ui_type(){
-	# default value
-	[ "${MODEL}" = "RT-AC86U" ] && local ROG_RTAC86U=0
-	[ "${MODEL}" = "GT-AC2900" ] && local ROG_GTAC2900=1
-	[ "${MODEL}" = "GT-AC5300" ] && local ROG_GTAC5300=1
-	[ "${MODEL}" = "GT-AX11000" ] && local ROG_GTAX11000=1
-	[ "${MODEL}" = "GT-AXE11000" ] && local ROG_GTAXE11000=1
-	[ "${MODEL}" = "GT-AX6000" ] && local ROG_GTAX6000=1
-	local KS_TAG=$(nvram get extendno|grep koolshare)
-	local EXT_NU=$(nvram get extendno)
-	local EXT_NU=$(echo ${EXT_NU%_*} | grep -Eo "^[0-9]{1,10}$")
-	local BUILDNO=$(nvram get buildno)
-	[ -z "${EXT_NU}" ] && EXT_NU="0" 
-	# RT-AC86U
-	if [ -n "${KS_TAG}" -a "${MODEL}" = "RT-AC86U" -a "${EXT_NU}" -lt "81918" -a "${BUILDNO}" != "386" ];then
-		# RT-AC86U的官改固件，在384_81918之前的固件都是ROG皮肤，384_81918及其以后的固件（包括386）为ASUSWRT皮肤
-		ROG_RTAC86U=1
-	fi
-	# GT-AC2900
-	if [ "${MODEL}" = "GT-AC2900" ] && [ "${FW_TYPE_CODE}" = "3" -o "${FW_TYPE_CODE}" = "4" ];then
-		# GT-AC2900从386.1开始已经支持梅林固件，其UI是ASUSWRT
-		ROG_GTAC2900=0
-	fi
-	# GT-AX11000
-	if [ "${MODEL}" = "GT-AX11000" -o "${MODEL}" = "GT-AX11000_BO4" ] && [ "${FW_TYPE_CODE}" = "3" -o "${FW_TYPE_CODE}" = "4" ];then
-		# GT-AX11000从386.2开始已经支持梅林固件，其UI是ASUSWRT
-		ROG_GTAX11000=0
-	fi
-	# GT-AXE11000
-	if [ "${MODEL}" = "GT-AXE11000" ] && [ "${FW_TYPE_CODE}" = "3" -o "${FW_TYPE_CODE}" = "4" ];then
-		# GT-AXE11000从386.5开始已经支持梅林固件，其UI是ASUSWRT
-		ROG_GTAXE11000=0
-	fi
-	# ROG UI
-	if [ "${ROG_GTAC5300}" = "1" -o "${ROG_RTAC86U}" = "1" -o "${ROG_GTAC2900}" = "1" -o "${ROG_GTAX11000}" = "1" -o "${ROG_GTAXE11000}" = "1" -o "${ROG_GTAX6000}" = "1" ];then
-		# GT-AC5300、RT-AC86U部分版本、GT-AC2900部分版本、GT-AX11000部分版本、GT-AXE11000官改版本， GT-AX6000 骚红皮肤
-		UI_TYPE="ROG"
-	fi
-	# TUF UI
-	if [ "${MODEL}" = "TUF-AX3000" ];then
-		# 官改固件，橙色皮肤
-		UI_TYPE="TUF"
-	fi
-}
-
-install_ui(){
-	# intall different UI
-	get_ui_type
-	if [ "${UI_TYPE}" = "ROG" ];then
-		echo_date "安装ROG皮肤！"
-		sed -i '/asuscss/d' /koolshare/webs/Module_${module}.asp >/dev/null 2>&1
-	fi
-	if [ "${UI_TYPE}" = "TUF" ];then
-		echo_date "安装TUF皮肤！"
-		sed -i '/asuscss/d' /koolshare/webs/Module_${module}.asp >/dev/null 2>&1
-		sed -i 's/3e030d/3e2902/g;s/91071f/92650F/g;s/680516/D0982C/g;s/cf0a2c/c58813/g;s/700618/74500b/g;s/530412/92650F/g' /koolshare/webs/Module_${module}.asp >/dev/null 2>&1
-	fi
-	if [ "${UI_TYPE}" = "ASUSWRT" ];then
-		echo_date "安装ASUSWRT皮肤！"
-		sed -i '/rogcss/d' /koolshare/webs/Module_${module}.asp >/dev/null 2>&1
-	fi
-}
-
-install_now(){
-	# default value
+install_now() {
 	local TITLE="frpc内网穿透"
 	local DESCR="支持多种协议的内网穿透软件"
-	local PLVER="$(cat "${DIR}/version" 2>/dev/null)"
+	local PLVER="$(tr -d ' \r\n' < "${DIR}/version" 2>/dev/null)"
+	[ -n "${PLVER}" ] || PLVER="3.0"
 
-	# stop first
-	local ENABLE="$(dbus get ${module}_enable)"
-	if pidof frpc >/dev/null 2>&1; then
-		echo_date "安装前先停止${TITLE}插件，以保证更新成功..."
-		killall frpc >/dev/null 2>&1
+	if [ ! -f "${DIR}/bin/${module}" ]; then
+		echo_date "错误：安装包缺少 bin/${module} 二进制文件！"
+		exit 1
 	fi
 
-	# isntall file
-	echo_date "安装插件相关文件..."
-	cp -rf "${DIR}/bin/"* /koolshare/bin/
-	cp -rf "${DIR}/res/"* /koolshare/res/
-	cp -rf "${DIR}/scripts/"* /koolshare/scripts/
-	cp -rf "${DIR}/webs/"* /koolshare/webs/
-	cp -rf "${DIR}/uninstall.sh" "/koolshare/scripts/uninstall_${module}.sh"
+	# 保留原运行状态，先将新二进制拷至临时文件
+	local ENABLE="$(dbus get ${module}_enable 2>/dev/null)"
+	mkdir -p /koolshare/bin /koolshare/scripts /koolshare/webs /koolshare/res /tmp/upload
 
-	# Permissions
-	chmod 755 /koolshare/bin/${module} >/dev/null 2>&1
-	chmod 755 /koolshare/scripts/${module}_*.sh >/dev/null 2>&1
+	if ! cp -fp "${DIR}/bin/${module}" "/koolshare/bin/${module}.new" || ! chmod 0755 "/koolshare/bin/${module}.new"; then
+		rm -f "/koolshare/bin/${module}.new"
+		echo_date "错误：复制 ${module} 二进制失败（请检查 JFFS 剩余空间）！"
+		exit 1
+	fi
 
-	# intall different UI
-	install_ui
+	# 升级前停止旧进程，避免 ETXTBSY
+	if pidof frpc >/dev/null 2>&1; then
+		echo_date "安装前先停止 ${TITLE} 进程，以保证更新成功..."
+		killall frpc >/dev/null 2>&1 || true
+		sleep 1
+	fi
 
-	# dbus value
-	echo_date "设置插件默认参数..."
+	if ! mv -f "/koolshare/bin/${module}.new" "/koolshare/bin/${module}"; then
+		rm -f "/koolshare/bin/${module}.new"
+		echo_date "错误：替换 /koolshare/bin/${module} 失败！"
+		exit 1
+	fi
+
+	echo_date "安装插件脚本与页面文件..."
+	cp -rf "${DIR}/res/"* /koolshare/res/ && \
+	cp -rf "${DIR}/scripts/"* /koolshare/scripts/ && \
+	cp -rf "${DIR}/webs/"* /koolshare/webs/ && \
+	cp -rf "${DIR}/uninstall.sh" "/koolshare/scripts/uninstall_${module}.sh" || {
+		echo_date "错误：复制插件资源文件失败！"
+		exit 1
+	}
+
+	chmod 0755 /koolshare/bin/${module} /koolshare/scripts/${module}_*.sh "/koolshare/scripts/uninstall_${module}.sh" 2>/dev/null || true
+	chmod 0644 "/koolshare/webs/Module_${module}.asp" "/koolshare/res/icon-${module}.png" 2>/dev/null || true
+
+	local BINVER="$(/koolshare/bin/${module} -v 2>/dev/null | head -n 1)"
+	echo_date "已安装 frpc 核心版本：${BINVER:-unknown}"
+
+	echo_date "写入软件中心元数据..."
 	dbus set ${module}_version="${PLVER}"
+	[ -n "${BINVER}" ] && dbus set ${module}_client_version="${BINVER}"
 	dbus set softcenter_module_${module}_version="${PLVER}"
 	dbus set softcenter_module_${module}_install="1"
 	dbus set softcenter_module_${module}_name="${module}"
 	dbus set softcenter_module_${module}_title="${TITLE}"
 	dbus set softcenter_module_${module}_description="${DESCR}"
 
-	# re-enable
-	if [ "${ENABLE}" = "1" ] && [ -f "/koolshare/scripts/frpc_config.sh" ];then
-		echo_date "安装完毕，重新启用${TITLE}插件！"
-		sh /koolshare/scripts/frpc_config.sh start
+	if [ "${ENABLE}" = "1" ] && [ -x "/koolshare/scripts/frpc_config.sh" ]; then
+		echo_date "安装完毕，重新启用 ${TITLE} 插件（保留原有配置）..."
+		sh /koolshare/scripts/frpc_config.sh start </dev/null >/dev/null 2>&1 || true
 	fi
-	
-	# finish
-	echo_date "${TITLE}插件安装完毕！"
+
+	sync
+	echo_date "${TITLE} 插件 v${PLVER}（frpc ${BINVER:-0.72.1}）安装完毕！"
 }
 
-install(){
-	get_model
-	get_fw_type
-	install_now
-}
-
-install
-
+install_now
 rm -rf "/tmp/${module}"* >/dev/null 2>&1
 exit 0

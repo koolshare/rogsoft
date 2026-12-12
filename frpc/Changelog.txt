@@ -1,5 +1,12 @@
 Koolshare Frpc for hnd router Changelog
 ===========================================
+3.0 ( 2026-12-13 )
+   - Update	更新 frpc 二进制至官方 v0.72.1（arm / arm64，UPX 极限压缩）
+   - Feat	简单模式改用现代 TOML 配置，新增传输协议版本（wireProtocol v1/v2）、TLS 加密开关、客户端标识（clientID）、连接池（poolCount）、单规则独立启用/停用（enabled）以及 xtcp / sudp 协议支持
+   - Feat	自定义配置自动识别 TOML / INI / YAML / JSON，完全兼容旧版 INI 自定义配置
+   - Feat	启动前使用 `frpc verify` 做真实语法校验，新增独立“校验配置”与“运行日志”查看功能
+   - UI		重绘插件页面并原生适配 ASUSWRT / ROG / 天选 TS / TUF 四套皮肤及 UI4 浅色主题，修复旧版编辑规则状态未重置与日志天数文案笔误
+
 2.4 ( 2025-12-28 )
    - Update	新增提交日志弹窗，提交后展示启动/停止结果
    - Update	底层通信协议新增 quic/websocket/wss，Token 允许留空
