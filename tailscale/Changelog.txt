@@ -1,5 +1,8 @@
 Koolshare Asuswrt-Merlin Tailscale Changelog for HND/AXHND platform
 ===========================================
+2.0.18
+   - 将 ARM32 和 ARM64 的 Tailscale 核心从 1.106.4 升级至 1.106.5。
+
 2.0.17
    - 修复 RT-AX89X 等机型开启「接受路由表」后，升级时可能启动失败并自动回滚的问题。部分固件支持 IPv6 转发，但内核不支持 IPv6 策略路由。插件识别到这一限制时，会在启动日志中提示并跳过 IPv6 WAN 直连网段保护。
    - 保留原有「接受路由表」设置。IPv4 WAN 直连网段保护、其它已接收的 IPv4 子网和 IPv4/IPv6 TCP MSS 钳制继续生效。支持 IPv6 策略路由的固件仍使用双栈 WAN 保护。
