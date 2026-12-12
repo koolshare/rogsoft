@@ -8,6 +8,7 @@
 {"module": "iptvbridge", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_iptvbridge.git"},
 {"module": "loginshield", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_loginshield.git"},
 {"module": "iptvproxy", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_iptvproxy.git"},
+{"module": "portalbitrate", "branch":"main", "git_source": "https://github.com/Rabbit-Spec/Portal-High-Bitrate-ASUSGO.git"},
 {"module": "ddnsgo", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_ddnsgo.git"},
 {"module": "lucky", "branch":"main", "git_source": "https://github.com/vj23456/MerlinLucky.git"},
 {"module": "clouddrive", "branch":"main", "git_source": "https://github.com/vj23456/MerlinCloudDrive.git"},
