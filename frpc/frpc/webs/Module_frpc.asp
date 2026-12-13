@@ -1,7 +1,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<!-- plugin version: 3.1 | frpc: 0.72.1 -->
+<!-- plugin version: 3.2 | frpc: 0.72.1 -->
 <meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta HTTP-EQUIV="Pragma" CONTENT="no-cache"/>
@@ -302,6 +302,22 @@
 	border-color: var(--frpc-border);
 	background: var(--frpc-surface-alt) !important;
 	color: var(--frpc-muted) !important;
+}
+
+.frpc-badge-link {
+	border-color: var(--frpc-border);
+	background: var(--frpc-surface-alt) !important;
+	color: var(--frpc-muted) !important;
+	text-decoration: none;
+	cursor: pointer;
+	transition: all 0.18s ease;
+}
+
+.frpc-badge-link:hover {
+	border-color: var(--frpc-accent);
+	background: var(--frpc-accent-soft) !important;
+	color: var(--frpc-accent) !important;
+	text-decoration: none;
 }
 
 .frpc-badge-ok {
@@ -672,6 +688,13 @@
 	font-size: 13px;
 }
 
+.frpc-btn-back {
+	height: 32px;
+	padding: 0 16px;
+	font-size: 12.5px;
+	font-weight: 500;
+}
+
 .frpc-btn-sm {
 	padding: 4px 9px;
 	font-size: 11px;
@@ -1004,7 +1027,7 @@
 .frpc-code-editor {
 	width: 100%;
 	min-height: 240px;
-	max-height: 480px;
+	max-height: 500px;
 	padding: 12px;
 	border-radius: var(--frpc-radius-sm);
 	border: 1px solid var(--frpc-input-border);
@@ -1018,6 +1041,60 @@
 	white-space: pre;
 	overflow: auto;
 	tab-size: 2;
+}
+
+/* Sleek custom scrollbars for code editor, modals & tables */
+.frpc-code-editor::-webkit-scrollbar,
+.frpc-modal-textarea::-webkit-scrollbar,
+.frpc-table-wrap::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+.frpc-code-editor::-webkit-scrollbar-track,
+.frpc-modal-textarea::-webkit-scrollbar-track,
+.frpc-table-wrap::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.frpc-code-editor::-webkit-scrollbar-thumb,
+.frpc-modal-textarea::-webkit-scrollbar-thumb,
+.frpc-table-wrap::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.18);
+	border-radius: 3px;
+}
+
+.frpc-code-editor::-webkit-scrollbar-thumb:hover,
+.frpc-modal-textarea::-webkit-scrollbar-thumb:hover,
+.frpc-table-wrap::-webkit-scrollbar-thumb:hover {
+	background: var(--frpc-accent-border);
+}
+
+.frpc-code-editor::-webkit-scrollbar-corner,
+.frpc-modal-textarea::-webkit-scrollbar-corner,
+.frpc-table-wrap::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+#app.frpc-ui-light .frpc-code-editor::-webkit-scrollbar-thumb,
+#app.frpc-ui-light .frpc-modal-textarea::-webkit-scrollbar-thumb,
+#app.frpc-ui-light .frpc-table-wrap::-webkit-scrollbar-thumb {
+	background: rgba(15, 23, 42, 0.20);
+}
+
+#app.frpc-ui-light .frpc-code-editor::-webkit-scrollbar-thumb:hover,
+#app.frpc-ui-light .frpc-modal-textarea::-webkit-scrollbar-thumb:hover,
+#app.frpc-ui-light .frpc-table-wrap::-webkit-scrollbar-thumb:hover {
+	background: rgba(15, 23, 42, 0.42);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+	.frpc-code-editor,
+	.frpc-modal-textarea,
+	.frpc-table-wrap {
+		scrollbar-width: thin;
+		scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+	}
 }
 
 .frpc-code-editor:focus {
@@ -1486,10 +1563,19 @@ function autosize_frpc_config() {
 		var el = E("frpc_config");
 		if (!el) return;
 		el.style.height = "auto";
-		var h = el.scrollHeight;
-		if (h < 240) h = 240;
-		if (h > 460) h = 460;
-		el.style.height = h + "px";
+		var need = el.scrollHeight + 4;
+		var minH = 240;
+		var maxH = 500;
+		if (need < minH) {
+			el.style.height = minH + "px";
+			el.style.overflowY = "hidden";
+		} else if (need > maxH) {
+			el.style.height = maxH + "px";
+			el.style.overflowY = "auto";
+		} else {
+			el.style.height = need + "px";
+			el.style.overflowY = "hidden";
+		}
 	} catch (e) {}
 }
 
@@ -2492,12 +2578,12 @@ function downloadTextarea(id, filename) {
 										<div class="frpc-header">
 											<div class="frpc-title-group">
 												<span class="frpc-title">Frpc 内网穿透</span>
-												<span id="frpc_plugin_ver_badge" class="frpc-badge">插件 v3.1</span>
+												<span id="frpc_plugin_ver_badge" class="frpc-badge">插件 v3.2</span>
 												<span id="frpc_bin_ver_badge" class="frpc-badge frpc-badge-neutral">核心 0.72.1</span>
+												<a class="frpc-badge frpc-badge-link" href="https://raw.githubusercontent.com/koolshare/rogsoft/master/frpc/Changelog.txt" target="_blank" rel="noopener noreferrer">更新日志 ↗</a>
 											</div>
 											<div class="frpc-header-actions">
-												<a class="frpc-btn frpc-btn-sm" href="https://raw.githubusercontent.com/koolshare/rogsoft/master/frpc/Changelog.txt" target="_blank">更新日志</a>
-												<button type="button" class="frpc-btn frpc-btn-sm" onclick="reload_Soft_Center();">返回软件中心</button>
+												<button type="button" class="frpc-btn frpc-btn-back" onclick="reload_Soft_Center();">返回软件中心</button>
 											</div>
 										</div>
 

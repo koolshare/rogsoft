@@ -4,14 +4,14 @@ set -e
 # build script for rogsoft project
 
 MODULE="frpc"
-VERSION="3.1"
+VERSION="3.2"
 TITLE="frpc内网穿透"
 DESCRIPTION="支持多种协议的内网穿透软件"
 HOME_URL="Module_frpc.asp"
 TAGS="网络 穿透"
 AUTHOR="clang"
 LINK="https://github.com/fatedier/frp"
-CHANGELOG="深度适配 ASUSWRT / ROG / TS（天选）/ TUF 四套原生主题及 UI4 浅色主题（对齐官方 SDN.asp 与 Module_portalbitrate.asp 视觉规范：ROG 锐角与红白/蓝红渐变 HUD 边角、TUF 战术灰黑与 #FF9E1B 橙金角标、TS 天选通透黑曜石与 #2ED9C3 薄荷青色系、ASUSWRT 经典暗灰蓝圆角）；核心 frpc v0.72.1。"
+CHANGELOG="UI 细节优化：放大“返回软件中心”按钮尺寸、将“更新日志”移至插件版本与核心版本旁作为徽标入口、为自定义配置编辑器及日志弹窗定制细窄暗黑风格滚动条；核心 frpc v0.72.1。"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 

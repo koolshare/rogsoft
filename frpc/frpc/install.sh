@@ -9,7 +9,7 @@ install_now() {
 	local TITLE="frpc内网穿透"
 	local DESCR="支持多种协议的内网穿透软件"
 	local PLVER="$(tr -d ' \r\n' < "${DIR}/version" 2>/dev/null)"
-	[ -n "${PLVER}" ] || PLVER="3.1"
+	[ -n "${PLVER}" ] || PLVER="3.2"
 
 	if [ ! -f "${DIR}/bin/${module}" ]; then
 		echo_date "错误：安装包缺少 bin/${module} 二进制文件！"
