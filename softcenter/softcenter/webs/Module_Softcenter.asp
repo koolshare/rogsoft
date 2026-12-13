@@ -304,10 +304,13 @@ function repoUrl(path) {
     var base = db_softcenter_["softcenter_home_url"] || "";
     return base ? base.replace(/\/+$/, "") + "/" + path.replace(/^\/+/, "") : "";
 }
-function changeRepo(mode) {
-    $.ajax({type: "POST", url: "/_api/", contentType: "application/json", dataType: "json",
+function requestRepo(mode) {
+    return $.ajax({type: "POST", url: "/_api/", contentType: "application/json", dataType: "json",
         data: JSON.stringify({id: Math.floor(Math.random()*100000000), method: "ks_endpoint.sh", params: [mode], fields: {}})
-    }).done(function(reply) {
+    });
+}
+function changeRepo(mode) {
+    requestRepo(mode).done(function(reply) {
         if (reply.result === "ok") window.location.reload();
         else alert("切换未完成，请检查软件中心是否正在安装插件。");
     }).fail(function() { alert("软件中心未响应。"); });
@@ -589,7 +592,19 @@ $(function() {
 		async: false,
 		cache: false,
 		success: function(response) {
-			db_softcenter_ = response.result[0];
+			var db = response.result[0] || {};
+			if (db.softcenter_home_url) return renderCenter(db);
+			// Repair a dropped key once. Never switch an existing source here.
+			requestRepo("init").done(function(reply) {
+				if (reply.result !== "ok") return renderCenter(db);
+				$.getJSON("/_api/soft?_=" + Date.now()).done(function(fresh) {
+					renderCenter((fresh.result && fresh.result[0]) || db);
+				}).fail(function() { renderCenter(db); });
+			}).fail(function() { renderCenter(db); });
+		}
+	});
+	function renderCenter(db) {
+			db_softcenter_ = db;
 			if (!db_softcenter_["softcenter_version"]) {
 				db_softcenter_["softcenter_version"] = "0.0";
 			}
@@ -668,8 +683,7 @@ $(function() {
 				function() {
 					close_softcenter_log();
 				});
-		}
-	});
+	}
 });
 function set_skin(){
 	var SKN = '<% nvram_get("sc_skin"); %>';

@@ -27,6 +27,17 @@ check_device(){
 }
 
 ks_debug(){
+	# socat runs a persistent rescue copy, which may predate a ROM upgrade.
+	local script=/koolshare/scripts/ks_debug.sh rescue tmp
+	if [ -x "$script" ];then
+		for rescue in /data/ks_debug.sh /tmp/ks_debug.sh; do
+			[ -x "$rescue" ] || continue
+			[ "$(md5sum < "$script")" = "$(md5sum < "$rescue")" ] && continue
+			tmp=$(mktemp "$rescue.XXXXXX") || continue
+			cp "$script" "$tmp" && chmod 755 "$tmp" &&
+				mv -f "$tmp" "$rescue" || rm -f "$tmp"
+		done
+	fi
 	# detect if socat running correct
 	local PID_TMP=$(ps | grep -E "socat" | grep 3032 | grep tmp | awk '{print $1}')
 	if [ -n "${PID_TMP}" -a -x "/tmp/ks_debug.sh" ];then

@@ -44,6 +44,7 @@ case "$1" in
     set) echo "$2" >> writes
          [ ! -f drop-write ] || exit 0
          printf '%s' "${2#*=}" > "${2%%=*}" ;;
+    remove) rm -f "$2" ;;
     *) exit 2 ;;
 esac
 """)
@@ -53,8 +54,8 @@ esac
         f.write_text(f"#!{BUSYBOX} ash\n{body}\n")
         f.chmod(0o755)
 
-    def invoke(self, mode, path=None, ok=True):
-        p = subprocess.run([str(path or self.endpoint), mode], cwd=self.root,
+    def invoke(self, mode, path=None, ok=True, args=()):
+        p = subprocess.run([str(path or self.endpoint), mode, *args], cwd=self.root,
                            capture_output=True, text=True, timeout=5)
         self.assertEqual(p.returncode == 0, ok, p.stderr)
         return p.stdout.strip()
@@ -87,12 +88,13 @@ esac
         self.assertEqual(self.url.read_text(), "malformed value")
 
     def test_valid_rom_and_cifs2_priority(self):
-        self.mark("ipq32")
         valid = self.home / ".valid"
         for tag in ["hnd_v7", "hnd_v8"]:
             valid.write_text(tag)
             self.assertEqual(self.invoke("platform"), "rogsoft")
             self.assertEqual(valid.read_text(), tag)
+        self.mark("ipq32")
+        self.assertEqual(self.invoke("platform"), "ipq32soft")
         valid.write_text("  \n")
         self.assertEqual(self.invoke("platform"), "ipq32soft")
         rom = self.root / "rom/etc/koolshare/bin"
@@ -104,6 +106,83 @@ esac
         (other / "sc-platform").write_text("qca\n")
         shutil.copy2(self.endpoint, other)
         self.assertEqual(self.invoke("platform", other / "sc-endpoint"), "qcasoft")
+
+    def test_lost_url_after_plugin_overwrites_shared_marker(self):
+        valid = self.home / ".valid"
+        for tag, repo in REPOS.items():
+            self.mark(tag)
+            for wrong in ["qca hnd", "qca\nhnd", "hnd" if tag == "qca" else "qca", "", None]:
+                with self.subTest(platform=tag, wrong=wrong):
+                    if wrong is None:
+                        valid.unlink()
+                    else:
+                        valid.write_text(wrong)
+                    self.repo.write_text("wrong")
+                    self.assertEqual(self.invoke("get"), "https://asusgo.koolcenter.com/" + repo)
+                    self.assertEqual(self.repo.read_text(), repo)
+                    self.assertEqual(valid.read_text() if valid.exists() else None, wrong)
+                    self.url.unlink()
+
+    def test_rom_wins_and_legacy_model_beats_shared_marker(self):
+        rom = self.root / "rom/etc/koolshare/bin"
+        rom.mkdir(parents=True)
+        (rom / "sc-platform").write_text("hnd")
+        self.mark("qca")
+        (self.home / ".valid").write_text("mtk")
+        self.assertEqual(self.invoke("platform"), "rogsoft")
+        (rom / "sc-platform").write_text("hnd qca")
+        self.assertEqual(self.invoke("platform"), "qcasoft")
+        (self.bin / "sc-platform").unlink()
+        (self.root / "nvram_productid").write_text("RT-BE88U")
+        self.assertEqual(self.invoke("platform"), "rogsoft")
+
+    def test_ambiguous_marker_is_not_a_platform(self):
+        (self.home / ".valid").write_text("qca hnd")
+        self.invoke("init", ok=False)
+        self.assertFalse(self.url.exists())
+        (self.home / "cdn").mkdir()
+        (self.home / "cdn/platform").write_text("hnd")
+        self.assertEqual(self.invoke("platform"), "rogsoft")
+
+    def test_restart_preserves_source_but_reset_restores_platform_default(self):
+        mode, original = self.root / "cdn_mode", self.root / "cdn_original"
+        for tag, repo in REPOS.items():
+            self.mark(tag)
+            self.url.write_text("http://custom.example/repo")
+            mode.write_text("direct")
+            original.write_text("old")
+            self.assertEqual(self.invoke("init"), "http://custom.example/repo")
+            self.assertEqual(mode.read_text(), "direct")
+            expected = "https://asusgo.koolcenter.com/" + repo
+            self.assertEqual(self.invoke("reset", args=("wrong",)), expected)
+            self.assertEqual(self.repo.read_text(), repo)
+            self.assertFalse(mode.exists() or original.exists())
+            self.url.unlink()
+            self.assertEqual(self.invoke("init"), expected)
+
+    def test_page_can_init_but_cannot_reset(self):
+        self.mark("mtk")
+        stub = (CORE / "scripts/ks_endpoint.sh").read_text().split("\n", 1)[1]
+        stub = stub.replace(". /koolshare/scripts/base.sh", 'http_response() { echo "$1"; }')
+        self.tool("rpc", stub.replace("/koolshare/bin/sc-endpoint", str(self.endpoint)))
+        rpc = self.bin / "rpc"
+        self.assertEqual(self.invoke("12", rpc, args=("init",)), "ok")
+        self.assertEqual(self.url.read_text(), "https://asusgo.koolcenter.com/mtksoft")
+        self.url.write_text("https://mirror.example/repo")
+        self.assertEqual(self.invoke("13", rpc, ok=False, args=("reset",)), "failed")
+        self.assertEqual(self.invoke("14", rpc, args=("init",)), "ok")
+        self.assertEqual(self.url.read_text(), "https://mirror.example/repo")
+
+    def test_reset_old_rom_fallback_and_readback(self):
+        self.url.write_text("broken source")
+        self.invoke("reset", ok=False, args=("https://unknown.invalid",))
+        self.assertEqual(self.url.read_text(), "broken source")
+        self.repo.write_text("rogsoft")
+        drop = self.root / "drop-write"
+        drop.touch()
+        self.invoke("reset", ok=False, args=("rogsoft",))
+        drop.unlink()
+        self.assertEqual(self.invoke("reset", args=("rogsoft",)), "https://asusgo.koolcenter.com/rogsoft")
 
     def test_legacy_models_and_no_blind_hnd_default(self):
         self.invoke("init", ok=False)

@@ -139,6 +139,37 @@ detect_running_status(){
     done
 }
 
+# Reset replaces the installed center with the ROM copy. Keep the current
+# endpoint helper and its platform available even on a pre-1.9.67 ROM.
+prepare_reset(){
+    saved_repo=$(/koolshare/bin/sc-endpoint platform 2>/dev/null)
+    helper_dir=$(mktemp -d /tmp/ks-reset.XXXXXX) || return 1
+    if ! cp /koolshare/bin/sc-endpoint "$helper_dir/sc-endpoint" 2>/dev/null; then
+        rm -f "$helper_dir/sc-endpoint"
+        rmdir "$helper_dir"
+        helper_dir=
+        return 1
+    fi
+}
+
+restore_endpoint(){
+    local action=$1 helper=/koolshare/bin/sc-endpoint left=20 rc
+    if [ "$action" = reset ] && [ -n "$helper_dir" ]; then
+        helper="$helper_dir/sc-endpoint"
+    fi
+    [ -r "$helper" ] || return 1
+    while [ "$left" -gt 0 ]; do
+        if pidof skipd >/dev/null && [ -S /tmp/.skipd_server_sock ]; then
+            sh "$helper" "$action" "$saved_repo" >/dev/null 2>&1 && return 0
+            rc=$?
+            [ "$rc" -ne 3 ] && [ "$rc" -ne 2 ] || return 1
+        fi
+        left=$((left - 1))
+        sleep 1
+    done
+    return 1
+}
+
 # --- 页面逻辑 ---
 
 if [ "${path}" == "/" ]; then
@@ -162,7 +193,7 @@ if [ "${path}" == "/" ]; then
 
     <div class="card">
         <h3><span class="badge bg-red">重置</span> 重置软件中心</h3>
-        <p>将软件中心恢复到初始状态。<b>警告：</b>此操作将彻底删除所有已安装插件和配置！</p>
+        <p>将软件中心恢复到固件内置版本，并将软件源重置为本平台默认地址。<b>警告：</b>此操作将彻底删除所有已安装插件和配置！</p>
         <form action="/run2" method="get" onsubmit="clickHandler(this.querySelector('button'), '正在重置(耗时较长)...')">
             <button type="submit" class="btn btn-reset">🗑️ 确认重置</button>
         </form>
@@ -195,7 +226,11 @@ elif [ "${path}" == "/run1?" ] || [ "${path}" == "/run1" ]; then
     _PID2=$(pidof skipd)
     
     if [ -n "${_PID1}" ] && [ -n "${_PID2}" ]; then
-        echo "✅ Success!"
+        if restore_endpoint init; then
+            echo "✅ 软件中心已重启，软件源已就绪。"
+        else
+            echo "⚠️ 进程已启动，软件源未就绪，请检查平台标记和 skipd。"
+        fi
         echo "---------------------------------"
         echo "httpdb PID : ${_PID1}"
         echo "skipd  PID : ${_PID2}"
@@ -220,6 +255,7 @@ elif [ "${path}" == "/run2?" ] || [ "${path}" == "/run2" ]; then
     if [ -z "${JFFS}" ]; then
         echo "❌ Error: JFFS partition not mounted!"
     else
+        prepare_reset || echo "⚠️ 未能暂存当前软件源工具，将使用固件内置版本。"
         echo "1. Killing processes..."
         killall perpboot tinylog perpd skipd >/dev/null 2>&1
         kill -9 $(pidof skipd) >/dev/null 2>&1
@@ -242,16 +278,37 @@ elif [ "${path}" == "/run2?" ] || [ "${path}" == "/run2" ]; then
         sleep 1
         
         cd /koolshare/perp && sh perp.sh start >/dev/null 2>&1
-        [ -z "$(pidof skipd)" ] && service start_skipd >/dev/null 2>&1
+        # A killed skipd may still have a PID and a stale socket. Start the
+        # new database explicitly, then let kscore run once it can answer.
+        service start_skipd >/dev/null 2>&1
+        left=10
+        while [ "$left" -gt 0 ]; do
+            [ -S /tmp/.skipd_server_sock ] && /usr/bin/dbus get softcenter_home_url >/dev/null 2>&1 && break
+            left=$((left - 1))
+            sleep 1
+        done
         cd /koolshare/bin && sh kscore.sh >/dev/null 2>&1
         
-        if [ -f "/koolshare/.soft_ver" ]; then
-             VER=$(cat /koolshare/.soft_ver)
-             /usr/bin/dbus set softcenter_version=$VER
-             echo "✅ Version set to: $VER"
+        echo "6. Resetting the software source..."
+        if restore_endpoint reset; then
+            echo "✅ 软件源已恢复为本平台默认地址。"
+            source_ready=1
+        else
+            echo "❌ 默认软件源恢复失败，请检查平台标记、skipd 和数据库写入。"
+            source_ready=0
         fi
-        echo "---------------------------------"
-        echo "🎉 Reset Completed."
+        VER=$(cat /koolshare/.soft_ver 2>/dev/null)
+        if [ -n "$VER" ] && /usr/bin/dbus set "softcenter_version=$VER" &&
+            [ "$(/usr/bin/dbus get softcenter_version)" = "$VER" ]; then
+            echo "✅ Version set to: $VER"
+            [ "$source_ready" = 1 ] && echo "🎉 Reset Completed."
+        else
+            echo "❌ 软件中心版本写入失败，请检查固件内置文件和 skipd。"
+        fi
+        if [ -n "$helper_dir" ]; then
+            rm -f "$helper_dir/sc-endpoint"
+            rmdir "$helper_dir"
+        fi
     fi
     echo "</div>"
     echo "<p style='text-align:center'>⚠️ 请清空浏览器缓存后重新进入软件中心</p>"

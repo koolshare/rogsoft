@@ -15,11 +15,12 @@ platform() {
         /cifs2/.koolshare/bin/sc-endpoint) root=/cifs2/.koolshare ;;
         *) root=/koolshare ;;
     esac
-    tag=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' "$root/.valid" 2>/dev/null)
-    repo_for_tag "$tag" && return
-
-    # ROM first boot links bin/* but may omit the hidden package marker.
-    for marker in "$root/bin/sc-platform" /rom/etc/koolshare/bin/sc-platform /rom/etc/koolshare/.valid; do
+    # The read-only firmware and the installed center each have a dedicated
+    # single-platform marker. Plugins sometimes overwrite the shared .valid.
+    if [ "$root" = /cifs2/.koolshare ] && [ -r "$root/bin/sc-platform" ]; then
+        repo_for_tag "$(cat "$root/bin/sc-platform")" && return
+    fi
+    for marker in /rom/etc/koolshare/bin/sc-platform "$root/bin/sc-platform" /rom/etc/koolshare/.valid; do
         [ -r "$marker" ] && repo_for_tag "$(cat "$marker")" && return
     done
 
@@ -35,7 +36,9 @@ platform() {
             GS7_PRO|GS7_PRO_MAX|GT-BE96|GT-BE98|GT-BE98_PRO|TUF-BE3600|TUF-BE3600_V2) echo rogsoft; return ;;
         esac
     done
-    [ -z "$tag" ] || return 1
+    # Legacy fallback only. Never pick the first entry of a plugin's list.
+    tag=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' "$root/.valid" 2>/dev/null)
+    repo_for_tag "$tag" && return
     repo_for_tag "$(cat "$root/cdn/platform" 2>/dev/null)"
 }
 valid_url() {
@@ -69,7 +72,7 @@ case "$1" in
         grep -Fq '/koolshare/bin/sc-endpoint' /koolshare/scripts/ks_app_install.sh &&
         grep -Fq '/koolshare/bin/sc-endpoint' /koolshare/bin/kscore.sh
         exit $? ;;
-    boot|get|init|direct|cdn) ;;
+    boot|get|init|reset|direct|cdn) ;;
     *) exit 2 ;;
 esac
 umask 077
@@ -99,6 +102,11 @@ flock 8 || exit 1
 pidof skipd >/dev/null || exit 1
 value=$(dbus get softcenter_home_url) || exit 1
 repo=$(platform) || repo=''
+# Debug reset can restore an older ROM with no markers. The running center
+# records its platform before JFFS is cleared. Never accept a URL here.
+if [ "$1" = reset ] && [ -z "$repo" ]; then
+    case "$2" in rogsoft|mtksoft|qcasoft|ipq32soft|ipq64soft|armsoft) repo=$2 ;; esac
+fi
 if [ -n "$repo" ]; then
     saved_repo=$(dbus get softcenter_repo) || exit 1
     if [ "$saved_repo" != "$repo" ]; then
@@ -107,6 +115,15 @@ if [ -n "$repo" ]; then
     fi
 fi
 case "$1" in
+    reset)
+        [ -n "$repo" ] || exit 3
+        # Do not inherit a plugin preference from a surviving database.
+        for key in cdn_mode cdn_original; do
+            old=$(dbus get "$key") || exit 1
+            [ -z "$old" ] || dbus remove "$key" || exit 1
+            old=$(dbus get "$key") && [ -z "$old" ] || exit 1
+        done
+        mode=cdn ;;
     get|init)
         if [ -n "$value" ]; then
             valid_url "$value" || exit 3
