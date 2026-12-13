@@ -1,5 +1,12 @@
 Koolshare Frpc for hnd router Changelog
 ===========================================
+3.1 ( 2026-12-13 )
+   - UI		深度重构四套主题视觉适配，对齐官方 SDN.asp 与 Module_portalbitrate.asp 设计规范
+   - UI		ROG：中性深灰卡片 + 锐利直角 + 四角 HUD 瞄准角标 + 蓝红渐变激活边框 + 长页底色衔接修复
+   - UI		TUF：战术碳灰容器（#1C1C1D）+ 锐利直角 + #FF9E1B 橙金四角标与高亮 + #00D5FF 技术青点缀
+   - UI		TS（天选）：通透暗黑玻璃卡片 + #2ED9C3 薄荷青色系与标题竖条，契合天选桌面背景
+   - UI		ASUSWRT & UI4 浅色：经典暗灰蓝圆角风格，补齐 rog_support / TUF_UI / TS_UI / webWrapper 自动探测
+
 3.0 ( 2026-12-13 )
    - Update	更新 frpc 二进制至官方 v0.72.1（arm / arm64，UPX 极限压缩）
    - Feat	简单模式改用现代 TOML 配置，新增传输协议版本（wireProtocol v1/v2）、TLS 加密开关、客户端标识（clientID）、连接池（poolCount）、单规则独立启用/停用（enabled）以及 xtcp / sudp 协议支持

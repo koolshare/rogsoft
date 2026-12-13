@@ -1,7 +1,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<!-- plugin version: 3.0 | frpc: 0.72.1 -->
+<!-- plugin version: 3.1 | frpc: 0.72.1 -->
 <meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta HTTP-EQUIV="Pragma" CONTENT="no-cache"/>
@@ -22,108 +22,206 @@
 <script type="text/javascript" src="/general.js"></script>
 <script type="text/javascript" src="/res/softcenter.js"></script>
 <style type="text/css">
-/* ==================== Theme Variables ==================== */
+/* ==================== Theme Variables (Aligned with SDN.asp & softcenter.css) ==================== */
+/* Default: ASUSWRT (RT-BE88U / Merlin dark slate) */
 #app {
-	--frpc-accent: #38bdf8;
-	--frpc-accent-strong: #0284c7;
-	--frpc-accent-soft: rgba(56, 189, 248, 0.16);
-	--frpc-accent-border: rgba(56, 189, 248, 0.42);
-	--frpc-btn-bg: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
-	--frpc-btn-hover: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-	--frpc-surface: rgba(34, 47, 54, 0.78);
-	--frpc-surface-alt: rgba(24, 35, 41, 0.72);
-	--frpc-border: rgba(148, 188, 206, 0.24);
-	--frpc-text: #f1f5f9;
-	--frpc-muted: #9eb7c4;
-	--frpc-input-bg: rgba(18, 28, 34, 0.85);
-	--frpc-input-border: rgba(148, 188, 206, 0.32);
+	--frpc-radius: 8px;
+	--frpc-radius-sm: 5px;
+	--frpc-radius-pill: 999px;
+	--frpc-panel-bg: transparent;
+	--frpc-accent: #4cb5ff;
+	--frpc-accent-strong: #1b6f8a;
+	--frpc-accent-secondary: #4cb5ff;
+	--frpc-accent-soft: rgba(37, 128, 232, 0.18);
+	--frpc-accent-border: rgba(76, 181, 255, 0.45);
+	--frpc-title-accent: #f0f4f8;
+	--frpc-btn-bg: #1b6f8a;
+	--frpc-btn-border: #2992b3;
+	--frpc-btn-hover: #2383a1;
+	--frpc-btn-text: #ffffff;
+	--frpc-switch-on: #1f8ab0;
+	--frpc-surface: rgba(0, 0, 0, 0.22);
+	--frpc-surface-alt: rgba(0, 0, 0, 0.28);
+	--frpc-border: rgba(255, 255, 255, 0.14);
+	--frpc-text: #f0f4f8;
+	--frpc-muted: #b8c7d4;
+	--frpc-input-bg: rgba(15, 22, 26, 0.68);
+	--frpc-input-border: rgba(255, 255, 255, 0.2);
 	--frpc-input-text: #f8fafc;
-	--frpc-code-bg: #121c22;
-	--frpc-code-text: #e2f1f8;
+	--frpc-code-bg: #14191d;
+	--frpc-code-text: #d6e4ee;
 	--frpc-ok: #22c55e;
 	--frpc-ok-soft: rgba(34, 197, 94, 0.16);
-	--frpc-warn: #f59e0b;
-	--frpc-warn-soft: rgba(245, 158, 11, 0.16);
+	--frpc-warn: #f0ad4e;
+	--frpc-warn-soft: rgba(240, 173, 78, 0.15);
 	--frpc-err: #ef4444;
 	--frpc-err-soft: rgba(239, 68, 68, 0.16);
-	--frpc-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
-	--frpc-modal-bg: #1d2930;
+	--frpc-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+	--frpc-modal-bg: #263238;
 }
 
+/* ROG Theme (Aligned with sdn_ROG.css: neutral graphite + sharp HUD corners + #FF3535 / #0A5EDB->#DB0A2C) */
 #app[skin="ROG"] {
-	--frpc-accent: #ff4764;
+	--frpc-radius: 0px;
+	--frpc-radius-sm: 2px;
+	--frpc-radius-pill: 2px;
+	--frpc-panel-bg: rgba(18, 18, 22, 0.90);
+	--frpc-accent: #ff3535;
 	--frpc-accent-strong: #cf0a2c;
-	--frpc-accent-soft: rgba(207, 10, 44, 0.2);
-	--frpc-accent-border: rgba(255, 71, 100, 0.48);
-	--frpc-btn-bg: linear-gradient(135deg, #d90b2e 0%, #8f061d 100%);
-	--frpc-btn-hover: linear-gradient(135deg, #ff2a4d 0%, #b50825 100%);
-	--frpc-surface: rgba(28, 9, 13, 0.84);
-	--frpc-surface-alt: rgba(19, 6, 9, 0.8);
-	--frpc-border: rgba(207, 10, 44, 0.36);
-	--frpc-text: #f9ecee;
-	--frpc-muted: #d6aeb5;
-	--frpc-input-bg: rgba(16, 4, 7, 0.9);
-	--frpc-input-border: rgba(207, 10, 44, 0.45);
-	--frpc-code-bg: #140609;
-	--frpc-code-text: #fce8ec;
-	--frpc-modal-bg: #1e0a0e;
+	--frpc-accent-secondary: #00d68f;
+	--frpc-accent-soft: rgba(255, 53, 53, 0.12);
+	--frpc-accent-border: rgba(255, 53, 53, 0.48);
+	--frpc-title-accent: #ff3535;
+	--frpc-btn-bg: #9e1b24;
+	--frpc-btn-border: #cf2a36;
+	--frpc-btn-hover: #b9202b;
+	--frpc-btn-text: #ffffff;
+	--frpc-switch-on: #cf0a2c;
+	--frpc-surface: rgba(255, 255, 255, 0.06);
+	--frpc-surface-alt: rgba(0, 0, 0, 0.36);
+	--frpc-border: rgba(255, 255, 255, 0.12);
+	--frpc-text: #f2f2f2;
+	--frpc-muted: #b3b3b3;
+	--frpc-input-bg: rgba(12, 12, 15, 0.85);
+	--frpc-input-border: rgba(255, 255, 255, 0.18);
+	--frpc-input-text: #ffffff;
+	--frpc-code-bg: #111114;
+	--frpc-code-text: #ebebeb;
+	--frpc-ok: #00d68f;
+	--frpc-ok-soft: rgba(0, 214, 143, 0.15);
+	--frpc-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+	--frpc-modal-bg: #18181c;
 }
 
-#app[skin="TS"] {
-	--frpc-accent: #2ee6ff;
-	--frpc-accent-strong: #00b8d4;
-	--frpc-accent-soft: rgba(46, 230, 255, 0.16);
-	--frpc-accent-border: rgba(46, 230, 255, 0.44);
-	--frpc-btn-bg: linear-gradient(135deg, #00bcd4 0%, #007c91 100%);
-	--frpc-btn-hover: linear-gradient(135deg, #2ee6ff 0%, #0097a7 100%);
-	--frpc-surface: rgba(12, 34, 46, 0.82);
-	--frpc-surface-alt: rgba(8, 24, 34, 0.78);
-	--frpc-border: rgba(46, 230, 255, 0.3);
-	--frpc-text: #eefcff;
-	--frpc-muted: #9dd4df;
-	--frpc-input-bg: rgba(7, 22, 31, 0.9);
-	--frpc-input-border: rgba(46, 230, 255, 0.38);
-	--frpc-code-bg: #081822;
-	--frpc-code-text: #dcf8ff;
-	--frpc-modal-bg: #0d2431;
+/* TS 天选 Theme (Aligned with TX-AX6000 difference.css & softcenter.css: obsidian glass + #2ED9C3 mint-teal) */
+#app[skin="TS"],
+#app[skin="TX"] {
+	--frpc-radius: 4px;
+	--frpc-radius-sm: 3px;
+	--frpc-radius-pill: 999px;
+	--frpc-panel-bg: rgba(12, 16, 20, 0.78);
+	--frpc-accent: #2ed9c3;
+	--frpc-accent-strong: #158f80;
+	--frpc-accent-secondary: #27eed5;
+	--frpc-accent-soft: rgba(46, 217, 195, 0.14);
+	--frpc-accent-border: rgba(46, 217, 195, 0.45);
+	--frpc-title-accent: #2ed9c3;
+	--frpc-btn-bg: #158f80;
+	--frpc-btn-border: #2ed9c3;
+	--frpc-btn-hover: #1ba897;
+	--frpc-btn-text: #ffffff;
+	--frpc-switch-on: #2ed9c3;
+	--frpc-surface: rgba(0, 0, 0, 0.32);
+	--frpc-surface-alt: rgba(0, 0, 0, 0.44);
+	--frpc-border: rgba(46, 217, 195, 0.24);
+	--frpc-text: #eef6f7;
+	--frpc-muted: #a6bcc0;
+	--frpc-input-bg: rgba(10, 14, 18, 0.82);
+	--frpc-input-border: rgba(46, 217, 195, 0.30);
+	--frpc-input-text: #f5fbfb;
+	--frpc-code-bg: #0c1115;
+	--frpc-code-text: #e0f5f2;
+	--frpc-ok: #2ed9c3;
+	--frpc-ok-soft: rgba(46, 217, 195, 0.16);
+	--frpc-shadow: 0 2px 12px rgba(0, 0, 0, 0.30);
+	--frpc-modal-bg: #131a20;
 }
 
+/* TUF Theme (Aligned with sdn_TUF.css: tactical carbon #1C1C1D + #FF9E1B orange-gold + #00D5FF tech highlight) */
 #app[skin="TUF"] {
-	--frpc-accent: #f5b027;
-	--frpc-accent-strong: #d98a00;
-	--frpc-accent-soft: rgba(245, 176, 39, 0.18);
-	--frpc-accent-border: rgba(245, 176, 39, 0.45);
-	--frpc-btn-bg: linear-gradient(135deg, #e09100 0%, #9c6100 100%);
-	--frpc-btn-hover: linear-gradient(135deg, #f5b027 0%, #bd7800 100%);
-	--frpc-surface: rgba(34, 27, 16, 0.84);
-	--frpc-surface-alt: rgba(24, 19, 11, 0.8);
-	--frpc-border: rgba(245, 176, 39, 0.32);
-	--frpc-text: #fdf6e7;
-	--frpc-muted: #d6c39e;
-	--frpc-input-bg: rgba(20, 15, 9, 0.9);
-	--frpc-input-border: rgba(245, 176, 39, 0.42);
-	--frpc-code-bg: #17120a;
-	--frpc-code-text: #fdf2d8;
-	--frpc-modal-bg: #221b10;
+	--frpc-radius: 0px;
+	--frpc-radius-sm: 2px;
+	--frpc-radius-pill: 2px;
+	--frpc-panel-bg: rgba(22, 22, 24, 0.92);
+	--frpc-accent: #ff9e1b;
+	--frpc-accent-strong: #d0982c;
+	--frpc-accent-secondary: #00d5ff;
+	--frpc-accent-soft: rgba(255, 158, 27, 0.14);
+	--frpc-accent-border: rgba(255, 158, 27, 0.50);
+	--frpc-title-accent: #ff9e1b;
+	--frpc-btn-bg: #a87616;
+	--frpc-btn-border: #ff9e1b;
+	--frpc-btn-hover: #be861b;
+	--frpc-btn-text: #ffffff;
+	--frpc-switch-on: #ff9e1b;
+	--frpc-surface: rgba(84, 86, 90, 0.22);
+	--frpc-surface-alt: rgba(28, 28, 29, 0.86);
+	--frpc-border: rgba(255, 255, 255, 0.12);
+	--frpc-text: #ebebeb;
+	--frpc-muted: #b3b3b3;
+	--frpc-input-bg: rgba(18, 18, 20, 0.90);
+	--frpc-input-border: rgba(255, 255, 255, 0.18);
+	--frpc-input-text: #ffffff;
+	--frpc-code-bg: #141416;
+	--frpc-code-text: #ebebeb;
+	--frpc-ok: #00d5ff;
+	--frpc-ok-soft: rgba(0, 213, 255, 0.14);
+	--frpc-shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
+	--frpc-modal-bg: #1c1c1d;
 }
 
+/* UI4 Light Theme (Aligned with sdn_WHITE.css & Module_portalbitrate.asp .pb-light) */
 #app.frpc-ui-light {
-	--frpc-accent: #0284c7;
-	--frpc-accent-strong: #0369a1;
-	--frpc-accent-soft: rgba(2, 132, 199, 0.12);
-	--frpc-accent-border: rgba(2, 132, 199, 0.36);
-	--frpc-surface: rgba(255, 255, 255, 0.94);
-	--frpc-surface-alt: rgba(241, 245, 249, 0.92);
-	--frpc-border: rgba(15, 23, 42, 0.14);
-	--frpc-text: #0f172a;
-	--frpc-muted: #475569;
+	--frpc-panel-bg: transparent;
+	--frpc-accent: #006ce1;
+	--frpc-accent-strong: #0058b8;
+	--frpc-accent-secondary: #006ce1;
+	--frpc-accent-soft: rgba(0, 108, 225, 0.10);
+	--frpc-accent-border: rgba(0, 108, 225, 0.36);
+	--frpc-title-accent: #006ce1;
+	--frpc-btn-bg: #006ce1;
+	--frpc-btn-border: #0058b8;
+	--frpc-btn-hover: #0058b8;
+	--frpc-btn-text: #ffffff;
+	--frpc-switch-on: #006ce1;
+	--frpc-surface: rgba(255, 255, 255, 0.96);
+	--frpc-surface-alt: #f5f7fa;
+	--frpc-border: #dcdcdc;
+	--frpc-text: #1e293b;
+	--frpc-muted: #4d4d4d;
 	--frpc-input-bg: #ffffff;
-	--frpc-input-border: rgba(15, 23, 42, 0.22);
+	--frpc-input-border: #cbd5e1;
 	--frpc-input-text: #0f172a;
 	--frpc-code-bg: #f8fafc;
 	--frpc-code-text: #0f172a;
-	--frpc-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+	--frpc-ok: #16a34a;
+	--frpc-ok-soft: rgba(22, 163, 74, 0.12);
+	--frpc-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 	--frpc-modal-bg: #ffffff;
+}
+
+/* Outer FormTitle & page background fallback per skin */
+#app[skin="ROG"] {
+	background-color: #0b070e;
+}
+
+#app[skin="TUF"] {
+	background-color: #0e0e10;
+}
+
+#app[skin="TS"],
+#app[skin="TX"] {
+	background-color: #060c10;
+}
+
+#app[skin="ROG"] #FormTitle > tbody > tr > td,
+#app[skin="ROG"] #FormTitle > tr > td {
+	background: var(--frpc-panel-bg) !important;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#app[skin="TUF"] #FormTitle > tbody > tr > td,
+#app[skin="TUF"] #FormTitle > tr > td {
+	background: var(--frpc-panel-bg) !important;
+	border: 1px solid rgba(255, 158, 27, 0.22);
+}
+
+#app[skin="TS"] #FormTitle > tbody > tr > td,
+#app[skin="TS"] #FormTitle > tr > td,
+#app[skin="TX"] #FormTitle > tbody > tr > td,
+#app[skin="TX"] #FormTitle > tr > td {
+	background: var(--frpc-panel-bg) !important;
+	border: 1px solid rgba(46, 217, 195, 0.24);
 }
 
 /* ==================== Scoped Base ==================== */
@@ -191,7 +289,7 @@
 	display: inline-flex;
 	align-items: center;
 	padding: 2px 8px;
-	border-radius: 999px;
+	border-radius: var(--frpc-radius-pill);
 	font-size: 11px;
 	font-weight: 600;
 	border: 1px solid var(--frpc-accent-border);
@@ -239,9 +337,10 @@
 	gap: 10px;
 	padding: 8px 12px;
 	margin-bottom: 12px;
-	border-radius: 8px;
-	background: var(--frpc-surface-alt);
+	border-radius: var(--frpc-radius-sm);
+	background: var(--frpc-surface);
 	border: 1px solid var(--frpc-border);
+	border-left: 3px solid var(--frpc-accent);
 	font-size: 12px;
 	color: var(--frpc-muted);
 }
@@ -256,14 +355,72 @@
 	text-decoration: underline;
 }
 
-/* ==================== Cards ==================== */
+/* ==================== Cards (Native Theme Signatures) ==================== */
 .frpc-card {
 	background: var(--frpc-surface);
 	border: 1px solid var(--frpc-border);
-	border-radius: 10px;
+	border-radius: var(--frpc-radius);
 	padding: 14px 16px;
 	margin-bottom: 12px;
 	box-shadow: var(--frpc-shadow);
+}
+
+/* ROG HUD 4-corner reticle brackets (from sdn_ROG.css) */
+#app[skin="ROG"] .frpc-card {
+	background:
+		linear-gradient(to left, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) left top no-repeat,
+		linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) left top no-repeat,
+		linear-gradient(to left, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) right top no-repeat,
+		linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) right top no-repeat,
+		linear-gradient(to left, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) left bottom no-repeat,
+		linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) left bottom no-repeat,
+		linear-gradient(to left, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) right bottom no-repeat,
+		linear-gradient(to bottom, rgba(255,255,255,0.75), rgba(255,255,255,0.75)) right bottom no-repeat,
+		var(--frpc-surface);
+	background-size: 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 100% 100%;
+	border-color: rgba(255, 255, 255, 0.08);
+}
+
+#app[skin="ROG"] .frpc-card-hero {
+	background:
+		linear-gradient(to left, #ff3535, #ff3535) left top no-repeat,
+		linear-gradient(to bottom, #ff3535, #ff3535) left top no-repeat,
+		linear-gradient(to left, #ff3535, #ff3535) right top no-repeat,
+		linear-gradient(to bottom, #ff3535, #ff3535) right top no-repeat,
+		linear-gradient(to left, #ff3535, #ff3535) left bottom no-repeat,
+		linear-gradient(to bottom, #ff3535, #ff3535) left bottom no-repeat,
+		linear-gradient(to left, #ff3535, #ff3535) right bottom no-repeat,
+		linear-gradient(to bottom, #ff3535, #ff3535) right bottom no-repeat,
+		var(--frpc-surface);
+	background-size: 1px 7px, 7px 1px, 1px 7px, 7px 1px, 1px 7px, 7px 1px, 1px 7px, 7px 1px, 100% 100%;
+	border-color: rgba(255, 53, 53, 0.24);
+}
+
+/* TUF Tactical 4-corner amber brackets (from sdn_TUF.css) */
+#app[skin="TUF"] .frpc-card {
+	background:
+		linear-gradient(to left, #ff9e1b, #ff9e1b) left top no-repeat,
+		linear-gradient(to bottom, #ff9e1b, #ff9e1b) left top no-repeat,
+		linear-gradient(to left, #ff9e1b, #ff9e1b) right top no-repeat,
+		linear-gradient(to bottom, #ff9e1b, #ff9e1b) right top no-repeat,
+		linear-gradient(to left, #ff9e1b, #ff9e1b) left bottom no-repeat,
+		linear-gradient(to bottom, #ff9e1b, #ff9e1b) left bottom no-repeat,
+		linear-gradient(to left, #ff9e1b, #ff9e1b) right bottom no-repeat,
+		linear-gradient(to bottom, #ff9e1b, #ff9e1b) right bottom no-repeat,
+		var(--frpc-surface);
+	background-size: 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 100% 100%;
+	border-color: rgba(255, 255, 255, 0.10);
+}
+
+#app[skin="TUF"] .frpc-card-hero {
+	border-color: rgba(255, 158, 27, 0.36);
+}
+
+/* TS 天选 crisp mint-teal top accent */
+#app[skin="TS"] .frpc-card-hero,
+#app[skin="TX"] .frpc-card-hero {
+	border-color: rgba(46, 217, 195, 0.42);
+	box-shadow: inset 0 2px 0 0 #2ed9c3, var(--frpc-shadow);
 }
 
 .frpc-card-head {
@@ -277,12 +434,22 @@
 }
 
 .frpc-card-title {
-	font-size: 14px;
+	font-size: 13.5px;
 	font-weight: 700;
-	color: var(--frpc-text);
+	color: var(--frpc-title-accent);
 	display: flex;
 	align-items: center;
 	gap: 8px;
+}
+
+.frpc-card-title:before {
+	content: "";
+	display: inline-block;
+	width: 3px;
+	height: 14px;
+	background: var(--frpc-accent);
+	border-radius: 1px;
+	flex-shrink: 0;
 }
 
 .frpc-card-sub {
@@ -347,7 +514,7 @@
 	align-items: center;
 	gap: 10px;
 	padding: 6px 12px;
-	border-radius: 999px;
+	border-radius: var(--frpc-radius-pill);
 	background: var(--frpc-surface-alt);
 	border: 1px solid var(--frpc-border);
 	cursor: pointer;
@@ -403,7 +570,7 @@
 }
 
 .frpc-switch input:checked + .frpc-slider {
-	background: var(--frpc-accent-strong) !important;
+	background: var(--frpc-switch-on) !important;
 	border-color: var(--frpc-accent);
 }
 
@@ -461,9 +628,9 @@
 	justify-content: center;
 	gap: 5px;
 	padding: 6px 12px;
-	border-radius: 6px;
+	border-radius: var(--frpc-radius-sm);
 	border: 1px solid var(--frpc-border);
-	background: var(--frpc-surface-alt);
+	background: rgba(255, 255, 255, 0.07);
 	color: var(--frpc-text) !important;
 	font-size: 12px;
 	font-weight: 500;
@@ -474,6 +641,10 @@
 	white-space: nowrap;
 }
 
+#app.frpc-ui-light .frpc-btn {
+	background: rgba(15, 23, 42, 0.05);
+}
+
 .frpc-btn:hover {
 	border-color: var(--frpc-accent-border);
 	background: var(--frpc-accent-soft);
@@ -481,18 +652,18 @@
 }
 
 .frpc-btn-primary {
-	border-color: transparent;
+	border: 1px solid var(--frpc-btn-border);
 	background: var(--frpc-btn-bg);
-	color: #ffffff !important;
+	color: var(--frpc-btn-text) !important;
 	font-weight: 600;
-	padding: 8px 20px;
+	padding: 8px 22px;
 	font-size: 13px;
 }
 
 .frpc-btn-primary:hover {
-	border-color: transparent;
+	border-color: var(--frpc-accent);
 	background: var(--frpc-btn-hover);
-	color: #ffffff !important;
+	color: var(--frpc-btn-text) !important;
 	transform: translateY(-1px);
 }
 
@@ -527,9 +698,9 @@
 	justify-content: center;
 	gap: 8px;
 	padding: 10px 14px;
-	border-radius: 9px;
+	border-radius: var(--frpc-radius);
 	border: 1px solid var(--frpc-border);
-	background: var(--frpc-surface-alt);
+	background: var(--frpc-surface);
 	color: var(--frpc-muted);
 	font-size: 13px;
 	font-weight: 600;
@@ -549,10 +720,33 @@
 	box-shadow: inset 0 0 0 1px var(--frpc-accent-border);
 }
 
+/* ROG signature blue->red gradient active tab (from sdn_ROG.css) */
+#app[skin="ROG"] .frpc-tab-btn.is-active {
+	background: linear-gradient(90deg, rgba(10, 94, 219, 0.20) 0%, rgba(219, 10, 44, 0.22) 100%) !important;
+	border: 1px solid transparent !important;
+	border-image: linear-gradient(88.88deg, #0a5edb 20%, #db0a2c 86%) 1 !important;
+	box-shadow: none;
+}
+
+/* TUF signature crisp #FF9E1B outline active tab (from sdn_TUF.css) */
+#app[skin="TUF"] .frpc-tab-btn.is-active {
+	background: #1c1c1d !important;
+	border-color: #ff9e1b !important;
+	box-shadow: inset 3px 0 0 0 #ff9e1b;
+}
+
+/* TS 天选 signature #27EED5 left bar active tab (from difference.css) */
+#app[skin="TS"] .frpc-tab-btn.is-active,
+#app[skin="TX"] .frpc-tab-btn.is-active {
+	background: linear-gradient(180deg, rgba(138, 175, 172, 0.22) 0%, rgba(75, 99, 140, 0.24) 100%) !important;
+	border-color: #2ed9c3 !important;
+	box-shadow: inset 3px 0 0 0 #27eed5;
+}
+
 .frpc-mode-banner {
 	padding: 8px 12px;
 	margin-bottom: 12px;
-	border-radius: 8px;
+	border-radius: var(--frpc-radius-sm);
 	background: var(--frpc-warn-soft);
 	border: 1px solid rgba(245, 158, 11, 0.42);
 	color: var(--frpc-text);
@@ -602,7 +796,7 @@
 	width: 100%;
 	height: 32px;
 	padding: 0 10px;
-	border-radius: 6px;
+	border-radius: var(--frpc-radius-sm);
 	border: 1px solid var(--frpc-input-border);
 	background: var(--frpc-input-bg);
 	color: var(--frpc-input-text);
@@ -668,7 +862,7 @@
 .frpc-rule-editor {
 	background: var(--frpc-surface-alt);
 	border: 1px solid var(--frpc-border);
-	border-radius: 8px;
+	border-radius: var(--frpc-radius-sm);
 	padding: 12px;
 	margin-bottom: 12px;
 }
@@ -722,7 +916,7 @@
 	width: 100%;
 	overflow-x: auto;
 	border: 1px solid var(--frpc-border);
-	border-radius: 8px;
+	border-radius: var(--frpc-radius-sm);
 }
 
 .frpc-table {
@@ -769,14 +963,19 @@
 .frpc-proto-pill {
 	display: inline-block;
 	padding: 1px 6px;
-	border-radius: 4px;
+	border-radius: var(--frpc-radius-sm);
 	font-size: 11px;
 	font-weight: 700;
 	text-transform: uppercase;
 	white-space: nowrap;
 	background: var(--frpc-accent-soft) !important;
-	color: var(--frpc-accent) !important;
+	color: var(--frpc-accent-secondary) !important;
 	border: 1px solid var(--frpc-accent-border);
+}
+
+#app[skin="TUF"] .frpc-proto-pill {
+	background: rgba(0, 213, 255, 0.12) !important;
+	border-color: rgba(0, 213, 255, 0.42);
 }
 
 .frpc-rule-link {
@@ -807,7 +1006,7 @@
 	min-height: 240px;
 	max-height: 480px;
 	padding: 12px;
-	border-radius: 8px;
+	border-radius: var(--frpc-radius-sm);
 	border: 1px solid var(--frpc-input-border);
 	background: var(--frpc-code-bg);
 	color: var(--frpc-code-text);
@@ -861,10 +1060,24 @@
 	flex-direction: column;
 	background: var(--frpc-modal-bg);
 	border: 1px solid var(--frpc-accent-border);
-	border-radius: 12px;
+	border-radius: var(--frpc-radius);
 	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 	color: var(--frpc-text);
 	overflow: hidden;
+}
+
+#app[skin="ROG"] .frpc-modal {
+	border: 1px solid transparent;
+	border-image: linear-gradient(88.88deg, #0a5edb 20%, #db0a2c 86%) 1;
+}
+
+#app[skin="TUF"] .frpc-modal {
+	border-color: #ff9e1b;
+}
+
+#app[skin="TS"] .frpc-modal,
+#app[skin="TX"] .frpc-modal {
+	border-color: #2ed9c3;
 }
 
 .frpc-modal-head {
@@ -1026,7 +1239,14 @@ function set_skin() {
 	var skin = (app.getAttribute("skin") || "").toUpperCase();
 	if (skin === "TX") skin = "TS";
 	if (skin !== "ROG" && skin !== "TS" && skin !== "TUF" && skin !== "ASUSWRT") {
-		skin = "ASUSWRT";
+		try {
+			if (typeof rog_support !== "undefined" && rog_support) skin = "ROG";
+			else if (typeof isSupport === "function" && isSupport("TUF_UI")) skin = "TUF";
+			else if (typeof isSupport === "function" && isSupport("TS_UI")) skin = "TS";
+			else skin = "ASUSWRT";
+		} catch (e) {
+			skin = "ASUSWRT";
+		}
 	}
 	app.setAttribute("skin", skin);
 }
@@ -1044,6 +1264,10 @@ function applyThemeContrast() {
 	try {
 		var app = document.getElementById("app");
 		if (!app) return;
+		if (window.parent && window.parent.webWrapper) {
+			app.classList.add("frpc-ui-light");
+			return;
+		}
 		var target = document.querySelector("#FormTitle td") || document.body;
 		var bg = window.getComputedStyle(target).backgroundColor;
 		var rgb = parseRgb(bg) || parseRgb(window.getComputedStyle(document.body).backgroundColor);
@@ -2268,7 +2492,7 @@ function downloadTextarea(id, filename) {
 										<div class="frpc-header">
 											<div class="frpc-title-group">
 												<span class="frpc-title">Frpc 内网穿透</span>
-												<span id="frpc_plugin_ver_badge" class="frpc-badge">插件 v3.0</span>
+												<span id="frpc_plugin_ver_badge" class="frpc-badge">插件 v3.1</span>
 												<span id="frpc_bin_ver_badge" class="frpc-badge frpc-badge-neutral">核心 0.72.1</span>
 											</div>
 											<div class="frpc-header-actions">
@@ -2286,7 +2510,7 @@ function downloadTextarea(id, filename) {
 										</div>
 
 										<!-- Status & Master Switch Hero Card -->
-										<div class="frpc-card">
+										<div class="frpc-card frpc-card-hero">
 											<div class="frpc-status-top">
 												<div class="frpc-status-main">
 													<span id="frpc_status_dot" class="frpc-dot"></span>
