@@ -9,9 +9,9 @@ tx=$root/.tailscale-upgrade
 cfg=$root/scripts/tailscale_config
 statefile=$root/configs/tailscale/tailscaled.state
 files='bin/tailscale.combined bin/tailscale bin/tailscaled
-scripts/tailscale_config scripts/tailscale_prefix scripts/tailscale_fettle scripts/tailscale_tsnets scripts/tailscale_status scripts/tailscale_ncheck
+scripts/tailscale_config scripts/tailscale_mem scripts/tailscale_prefix scripts/tailscale_fettle scripts/tailscale_tsnets scripts/tailscale_status scripts/tailscale_ncheck
 webs/Module_tailscale.asp res/icon-tailscale.png init.d/S96tailscale.sh init.d/N96tailscale.sh scripts/uninstall_tailscale.sh'
-keys='tailscale_lan_cidr tailscale_custom_routes tailscale_custom_prefixes tailscale_managed_routes tailscale_peer_relay tailscale_enable tailscale_version tailscale_accept_routes tailscale_advertise_routes tailscale_proxy_compat tailscale_exit_node tailscale_snat tailscale_snat_pending tailscale_ipv4 tailscale_ipv6 softcenter_module_tailscale_version softcenter_module_tailscale_install softcenter_module_tailscale_name softcenter_module_tailscale_title softcenter_module_tailscale_description'
+keys='tailscale_mem_mode tailscale_lan_cidr tailscale_custom_routes tailscale_custom_prefixes tailscale_managed_routes tailscale_peer_relay tailscale_enable tailscale_version tailscale_accept_routes tailscale_advertise_routes tailscale_proxy_compat tailscale_exit_node tailscale_snat tailscale_snat_pending tailscale_ipv4 tailscale_ipv6 softcenter_module_tailscale_version softcenter_module_tailscale_install softcenter_module_tailscale_name softcenter_module_tailscale_title softcenter_module_tailscale_description'
 fail() { echo_date "$*" >&2; exit 1; }
 exists() { [ -e "$1" ] || [ -L "$1" ]; }
 status_json() {
@@ -199,6 +199,7 @@ core_version=$("$src/bin/tailscale" version | head -n 1)
 case "$core_version" in [0-9]*.[0-9]*.[0-9]*) ;; *) fail '候选核心无法在本机运行。';; esac
 [ "$("$src/scripts/tailscale_config" --install-check)" = ready ] || fail '候选脚本无法在本机运行。'
 [ "$("$src/scripts/tailscale_prefix" 192.0.2.1)" = 192.0.2.1/32 ] || fail '候选网段校验工具无法在本机运行。'
+"$src/scripts/tailscale_mem" info auto "" | jq -e '.total > 0 and .logKiB >= 128' >/dev/null || fail '内存管理程序无法在本机运行。'
 required=0
 while read -r rel; do
     candidate="$src/$rel"; [ "$rel" != scripts/uninstall_tailscale.sh ] || candidate="$src/uninstall.sh"

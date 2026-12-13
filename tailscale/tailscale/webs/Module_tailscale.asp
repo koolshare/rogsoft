@@ -239,6 +239,18 @@ input[type=button]:focus {
 	font-size:11px; line-height:1.45; pointer-events:none; overflow-wrap:break-word; text-align:left;
 }
 .ts-route-tip[hidden] { display:none; }
+#tailscale_mem_mode { min-width:138px; height:26px; color:inherit; border-radius:4px;
+    padding:0 6px; background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.26); }
+#tailscale_mem_mode option { color:#fff; background:#303842; }
+#ts-mem-setting { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
+#ts-mem-note { font-size:11px; line-height:1.5; opacity:.85; }
+#ts-mem-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;
+    font-variant-numeric:tabular-nums; }
+#ts-mem-stats > span { display:block; padding:6px 8px; background:rgba(0,0,0,.15);
+    border-radius:4px; font-size:11px; color:inherit; }
+#ts-mem-stats b { display:block; margin-top:4px; font-size:13px; line-height:1.35; }
+#ts-mem-current { margin-top:6px; line-height:1.5; font-size:11px; opacity:.86; }
+@media(max-width:760px) { #ts-mem-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
 <script>
 var odm = '<% nvram_get("productid"); %>'
@@ -298,6 +310,7 @@ function get_dbus_data(){
 	});
 }
 function conf2obj(){
+	E("tailscale_mem_mode").value = /^(standard|low|tiny)$/.test(dbus.tailscale_mem_mode) ? dbus.tailscale_mem_mode : "auto";
 	for (var i = 0; i < params_chk.length; i++) { 
 		if(dbus[params_chk[i]]){
 			E(params_chk[i]).checked = dbus[params_chk[i]] != "0";
@@ -480,6 +493,7 @@ function routeRejectMessage(result){
 }
 
 function register_event(){
+	E("tailscale_mem_mode").onchange = function(){ renderMemory(memorySample); };
 	bindRouteTips();
 	Object.keys(liveSwitches).forEach(function(key){
 		$("#" + key).change(function(){
@@ -586,7 +600,31 @@ function formatTrafficBytes(bytes) {
 	}
 	return (i ? value.toFixed(1) : value) + " " + units[i];
 }
+var memorySample = null;
+function renderMemory(m) {
+	memorySample = m;
+	var profiles = {
+		standard:"标准 · Go 默认值", balanced:"均衡 · 96 MiB", low:"低内存 · 64 MiB", tiny:"极低内存 · 48 MiB"
+	};
+	var requested = E("tailscale_mem_mode").value;
+	var next = (requested === "auto") ? (m && m.auto) : requested;
+	var active = m && m.active;
+	function mib(kib) { return typeof kib === "number" ? (kib/1024).toFixed(1) + " MiB" : "—"; }
+	E("ts-mem-total").textContent = mib(m && m.total);
+	E("ts-mem-free").textContent = mib(m && m.available);
+	E("ts-mem-rss").textContent = mib(m && m.rss || null);
+	E("ts-mem-peak").textContent = mib(m && m.peak || null);
+	var note = profiles[next] || "等待读取";
+	if (dbus.tailscale_enable === "1") {
+		if (requested !== (dbus.tailscale_mem_mode || "auto") || (active && next !== active)) note += "，点击“重启插件”应用";
+	} else note += "，启动插件时生效";
+	E("ts-mem-note").textContent = note;
+	E("ts-mem-current").textContent = m ?
+		(active ? "当前模式 " + profiles[active] : "核心未运行") +
+		"　/　日志上限 " + (m.logKiB === 1024 ? "1 MiB" : m.logKiB + " KiB") : "暂无内存数据";
+}
 function renderStatusSnapshot(sample) {
+	renderMemory(sample.memory);
 	E("tailscale_status").textContent = sample.pid ?
 		"tailscaled " + sample.version + " 运行中（PID：" + sample.pid + "）" : "tailscaled 进程未运行";
 	E("tailscale_mark_actual").textContent = /^(0|1)$/.test(sample.mark) ? sample.mark : "未知";
@@ -672,6 +710,9 @@ function save(){
 }
 function submitSettings(customPrefixes){
 	var dbus_new = {};
+	if (dbus.tailscale_enable !== "1" || E("tailscale_mem_mode").value !== (dbus.tailscale_mem_mode || "auto")) {
+		dbus_new.tailscale_mem_mode = E("tailscale_mem_mode").value;
+	}
 	if (typeof customPrefixes === "string") dbus_new.tailscale_custom_prefixes = customPrefixes;
 	for (var i = 0; i < params_chk.length; i++) {
 		var key = params_chk[i];
@@ -736,13 +777,31 @@ function get_log(flag){
 	E("ok_button1").focus();
 
 	function readLog(){
+		if (flag === 2) {
+			E("loading_block_title").textContent = "核心日志 · 最近 250 行（最多 24 KiB）";
+			logRequest = $.ajax({
+				type:"POST", url:"/_api/", dataType:"json", timeout:8000,
+				data:JSON.stringify({id:Math.floor(Math.random()*99999999)+1,method:"tailscale_fettle",params:["core_log"],fields:""}),
+				success:function(reply) {
+					try {
+						if (!reply || typeof reply.result !== "string" || reply.result.indexOf("log:") !== 0) throw new Error();
+						var data = reply.result.slice(4);
+						var log = window.TextDecoder ? new TextDecoder().decode(Uint8Array.from(atob(data), function(c){ return c.charCodeAt(0); })) : Base64.decode(data);
+						area.value = log || "暂无日志信息。";
+						area.scrollTop = area.scrollHeight;
+					} catch(e) { area.value = "读取核心日志失败，请重试。"; }
+				},
+				error:function(xhr,status) { if (status !== "abort") area.value = "读取核心日志失败，请重试。"; }
+			});
+			return;
+		}
 		logRequest = $.ajax({
-			url: flag === 2 ? '/_temp/tailscaled_log.txt' : '/_temp/tailscale_log.txt',
+			url: '/_temp/tailscale_log.txt',
 			type: 'GET',
 			cache: false,
 			dataType: 'text',
 			success: function(response) {
-				var finished = flag !== 2 && response.indexOf("XU6J03M6") !== -1;
+				var finished = response.indexOf("XU6J03M6") !== -1;
 				var text = (finished ? response.replace(/XU6J03M6/g, "") : response) || "暂无日志信息。";
 				if (area.value !== text) {
 					var previousTop = area.scrollTop;
@@ -750,7 +809,6 @@ function get_log(flag){
 					area.value = text;
 					area.scrollTop = atBottom ? area.scrollHeight : previousTop;
 				}
-				if (flag === 2) return;
 				if (!finished) {
 					logTimer = setTimeout(readLog, 500);
 				} else if (flag !== 1) {
@@ -853,6 +911,10 @@ function write_netcheck() {
 	});
 }
 function open_alist_hint(itemNum) {
+	if (itemNum === 7) {
+		var text = "建议选择自动。系统可识别内存不超过 300 MiB 时采用极低内存模式，300～600 MiB 采用低内存模式，600～1200 MiB 采用均衡模式，更大设备使用 Go 默认值。<br><br>数值是 Go 运行时的软目标，不限制进程实际常驻内存。降低目标会增加垃圾回收和 CPU 开销，影响吞吐时可改用标准模式。<br><br>常驻为当前核心 RSS，峰值从最近一次启动开始计算。切换模式需要重启插件，连接会短暂中断。";
+		return overlib(text, HAUTO, VAUTO, STICKY, WIDTH, Math.min(360, document.documentElement.clientWidth - 24), CAPTION, "内存优化模式", CLOSETITLE, "关闭");
+	}
 	statusmenu = "";
 	width = "350px";
 	if (itemNum == 1) {
@@ -1121,6 +1183,30 @@ function mOut(obj){
 													<td>
 														<input type="checkbox" id="tailscale_proxy_compat" aria-labelledby="proxy_compat_hint" checked style="vertical-align:middle;">
 														<span style="margin-left:8px;">当前内核值 <code>src_valid_mark=<span id="tailscale_mark_actual">…</span></code></span>
+													</td>
+												</tr>
+												<tr>
+													<th><a href="javascript:void(0);" class="hintstyle" onmouseover="open_alist_hint(7)" onclick="open_alist_hint(7); return false;">内存优化模式</a></th>
+													<td><div id="ts-mem-setting">
+														<select id="tailscale_mem_mode" aria-label="内存优化模式" aria-describedby="ts-mem-note">
+															<option value="auto">自动（推荐）</option>
+															<option value="standard">标准模式</option>
+															<option value="low">低内存模式</option>
+															<option value="tiny">极低内存模式</option>
+														</select>
+														<span id="ts-mem-note"></span>
+													</div></td>
+												</tr>
+												<tr>
+													<th>内存使用</th>
+													<td>
+														<div id="ts-mem-stats">
+															<span>系统总量<b id="ts-mem-total">—</b></span>
+															<span>系统可用<b id="ts-mem-free">—</b></span>
+															<span>核心常驻<b id="ts-mem-rss">—</b></span>
+															<span>核心峰值<b id="ts-mem-peak">—</b></span>
+														</div>
+														<div id="ts-mem-current"></div>
 													</td>
 												</tr>
 											</table>

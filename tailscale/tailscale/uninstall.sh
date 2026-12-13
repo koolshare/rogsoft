@@ -4,10 +4,10 @@ alias echo_date='echo 【$(TZ=UTC-8 date -R +%Y年%m月%d日\ %X)】:'
 
 echo_date "删除tailscale插件相关文件！"
 if [ -x /koolshare/scripts/tailscale_config ]; then /koolshare/scripts/tailscale_config stop; fi
-rm -f /tmp/tailscaled.pid /tmp/upload/tailscale_log.txt /tmp/upload/tailscaled_log.txt /tmp/upload/tailscale_status.txt /tmp/upload/tailscale_netcheck.txt
+rm -f /tmp/tailscaled.pid /tmp/.tailscaled-previous.log /tmp/upload/tailscale_log.txt /tmp/upload/tailscaled_log.txt /tmp/upload/tailscale_status.txt /tmp/upload/tailscale_netcheck.txt
 rm -f /koolshare/bin/tailscale /koolshare/bin/tailscaled /koolshare/bin/tailscale.combined
 rm -rf /koolshare/res/icon-tailscale.png >/dev/null 2>&1
-for script in config prefix fettle ncheck status tsnets; do
+for script in config mem prefix fettle ncheck status tsnets; do
 		rm -f "/koolshare/scripts/tailscale_$script" "/koolshare/scripts/tailscale_$script.sh"
 	done
 rm -rf /koolshare/scripts/uninstall_tailscale.sh >/dev/null 2>&1
