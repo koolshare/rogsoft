@@ -2,7 +2,7 @@
 # build script for rogsoft project
 set -eu
 
-VERSION=1.9.66
+VERSION=1.9.67
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ME=$(basename "$0")

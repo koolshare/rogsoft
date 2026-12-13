@@ -48,6 +48,7 @@ start_software_center(){
 	if [ -z "$(pidof skipd)" ];then
 		service start_skipd >/dev/null 2>&1
 	fi
+	/koolshare/bin/sc-endpoint boot
 	/koolshare/perp/perp.sh start >/dev/null 2>&1
 }
 
@@ -210,9 +211,6 @@ init_core(){
 
 	# set some default value
 	set_value
-
-	# set koolcenter url
-	/koolshare/bin/sc-endpoint init >/dev/null || logger -t softcenter "Endpoint initialization deferred"
 
 	# set UI
 	set_skin

@@ -2,6 +2,9 @@
 
 source /koolshare/scripts/base.sh
 
+# Also retry on service restarts without relying on WAN or a CDN plugin.
+/koolshare/bin/sc-endpoint boot
+
 for i in $(find /koolshare/init.d/ -name 'V*' | sort -n);
 do
 	case "$i" in
