@@ -16,6 +16,7 @@ FW_TYPE_CODE=
 FW_TYPE_NAME=
 DIR=$(cd $(dirname $0); pwd)
 module=${DIR##*/}
+softfp_list=/rom/etc/koolshare/lib-softfp/bin.list
 
 get_model(){
 	local ODMPID=$(nvram get odmpid)
@@ -156,6 +157,15 @@ cmcp(){
 		local _FILE_ROM="${_ORIGPATH}/${_FILENAME}"
 		mkdir -p ${_DESTPATH}
 		
+		# These SDK620 binaries need the loader and rpath patched into the ROM.
+		if [ "$_action" = link ] && [ "$_ORIGPATH" = /rom/etc/koolshare/bin ] &&
+			[ -f "$softfp_list" ] && [ -f "$_FILE_ROM" ] && grep -Fxq "$_FILENAME" "$softfp_list"; then
+			if [ "$(readlink "$_FILE_JFF")" != "$_FILE_ROM" ]; then
+				ln -sfn "$_FILE_ROM" "$_FILE_JFF" || return 1
+			fi
+			continue
+		fi
+
 		if [ -f "${_FILE_JFF}" ];then
 			readlink -f ${_FILE_JFF} >/dev/null 2>&1
 			if [ "$?" == "0" ];then
@@ -387,12 +397,15 @@ center_install() {
 		return 1
 	fi
 
-	# remove some value discard exist
-	nvram unset rc_service
-
-	# set important value
-	nvram set 3rd-party=merlin
-	nvram commit
+	# On SDK620 leave pending rc events and the user's script settings alone.
+	if [ ! -f "$softfp_list" ]; then
+		nvram unset rc_service
+		nvram set 3rd-party=merlin
+		nvram commit
+	elif [ "$(nvram get 3rd-party)" != merlin ]; then
+		nvram set 3rd-party=merlin
+		nvram commit
+	fi
 
 	local CENTER_TYPE_1=$("/tmp/${module}/bin/sc-endpoint" old-page "/tmp/${module}/webs/Module_Softcenter.asp")
 	if [ -z "${CENTER_TYPE_1}" ];then
@@ -417,7 +430,6 @@ center_install() {
 	
 	# remove useless files
 	echo_date "尝试清除一些不需要的文件..."
-	[ -L "/${KSHOME}/configs/profile" ] && rm -rf /${KSHOME}/configs/profile
 	[ -L "/${KSHOME}/.koolshare/webs/files" ] && rm -rf /${KSHOME}/.koolshare/webs/files
 	[ -d "/tmp/files" ] && rm -rf /tmp/files
 
@@ -491,7 +503,10 @@ center_install() {
 	set_skin
 	
 	# start to install files
-	cmcp /tmp/${module}/bin /${KSHOME}/.koolshare/bin /rom/etc/koolshare/bin link
+	cmcp /tmp/${module}/bin /${KSHOME}/.koolshare/bin /rom/etc/koolshare/bin link || {
+		echo_date "无法安装软件中心二进制文件，请检查固件兼容工具和可用空间。"
+		exit 1
+	}
 	cmcp /tmp/${module}/init.d /${KSHOME}/.koolshare/init.d /rom/etc/koolshare/init.d file
 	cmcp /tmp/${module}/perp /${KSHOME}/.koolshare/perp /rom/etc/koolshare/perp file
 	cmcp /tmp/${module}/scripts /${KSHOME}/.koolshare/scripts /rom/etc/koolshare/scripts file
@@ -515,21 +530,19 @@ center_install() {
 
 	echo_date "文件复制结束，开始创建相关的软连接..."
 	
-	# ssh PATH environment
-	rm -rf /jffs/configs/profile.add >/dev/null 2>&1
-	rm -rf /jffs/etc/profile >/dev/null 2>&1
-	source_file=$(cat /etc/profile|awk '{print $NF}'|grep -E "profile"|grep "jffs"|grep "/"|head -n1)
-	source_path=$(dirname $source_file)
-	if [ -n "${source_file}" -a -n "${source_path}" -a -f "/jffs/.koolshare/scripts/base.sh" ];then
-		rm -rf ${source_file} >/dev/null 2>&1
-		mkdir -p ${source_path}
-		ln -sf /jffs/.koolshare/scripts/base.sh ${source_file} >/dev/null 2>&1
+	# Preserve the user's profile (including symlinks) during online reinstalls.
+	if [ "$KSHOME" = jffs ] && [ ! -f "$softfp_list" ]; then
+		local profile
+		profile=$(awk '$NF == "/jffs/configs/profile.add" || $NF == "/jffs/etc/profile" {print $NF; exit}' /etc/profile)
+		if [ -n "$profile" ] && [ ! -e "$profile" ] && [ ! -L "$profile" ]; then
+			ln -s /jffs/.koolshare/scripts/base.sh "$profile"
+		fi
 	fi
-	
+
 	# make some link
 	[ ! -L "/${KSHOME}/.koolshare/bin/base64_decode" ] && ln -sf /${KSHOME}/.koolshare/bin/base64_encode /${KSHOME}/.koolshare/bin/base64_decode
 	[ ! -L "/${KSHOME}/.koolshare/scripts/ks_app_remove.sh" ] && ln -sf /${KSHOME}/.koolshare/scripts/ks_app_install.sh /${KSHOME}/.koolshare/scripts/ks_app_remove.sh
-	[ ! -L "/${KSHOME}/.asusrouter" ] && ln -sf /${KSHOME}/.koolshare/bin/kscore.sh /${KSHOME}/.asusrouter
+	[ ! -e "/${KSHOME}/.asusrouter" ] && [ ! -L "/${KSHOME}/.asusrouter" ] && ln -s /${KSHOME}/.koolshare/bin/kscore.sh /${KSHOME}/.asusrouter
 	[ -L "/${KSHOME}/.koolshare/bin/base64" ] && rm -rf /${KSHOME}/.koolshare/bin/base64
 
 	#============================================

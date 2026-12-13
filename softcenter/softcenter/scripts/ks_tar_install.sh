@@ -84,6 +84,21 @@ exit_tar_install(){
 	exit ${code}
 }
 
+# A plugin may list several targets. Match whole platform tags only.
+package_supports(){
+	[ -f "$1" ] || return 1
+	awk -v target="$2" -F '[[:space:],;|]+' '
+		{
+			for (i=1; i<=NF; i++) {
+				tag=$i
+				if (tag=="hnd_v7" || tag=="hnd_v8") tag="hnd"
+				if (tag==target) found=1
+			}
+		}
+		END { exit !found }
+	' "$1"
+}
+
 install_tar(){
 	echo_date "========================== step 1 ==============================="
 	echo_date "开启插件离线安装！"
@@ -225,25 +240,17 @@ install_tar(){
 	fi
 
 	# 13. 检查下安装包是否是本平台的
-	local RO_MODEL=$(nvram get odmpid)
-	if [ "${RO_MODEL}" == "TX-AX6000" -o "${RO_MODEL}" == "TUF-AX4200Q" -o "${RO_MODEL}" == "RT-AX57_Go" -o "${RO_MODEL}" == "GS7" -o "${RO_MODEL}" == "ZenWiFi_BT8P" -o "${RO_MODEL}" == "GS7_Air" -o "${RO_MODEL}" == "GS-BE7200X" ];then
-		VALID_STRING="mtk"
-	elif [ "${RO_MODEL}" == "ZenWiFi_BD4" ];then
-		VALID_STRING="ipq32"
-	elif [ "${RO_MODEL}" == "TUF_6500" ];then
-		VALID_STRING="ipq64"
-	elif [ "${RO_MODEL}" == "RT-AX89X" ];then
-		VALID_STRING="qca"
-	else
-		VALID_STRING="hnd"
-	fi
-	local PLATFORM=$(grep -E $VALID_STRING ${SCRIPT_AB_DIR}/.valid)
-	if [ -f "${SCRIPT_AB_DIR}/.valid" -a -n "${PLATFORM}" ];then
-		continue
-	elif [ "${MODULE_NAME}" == "shadowsocks" ];then
-		# 不可描述包，有些版本没有校验字符串，避免安装失败
-		continue
-	else
+	local VALID_STRING
+	case "$(/koolshare/bin/sc-endpoint platform)" in
+		rogsoft) VALID_STRING=hnd ;;
+		mtksoft) VALID_STRING=mtk ;;
+		qcasoft) VALID_STRING=qca ;;
+		ipq32soft) VALID_STRING=ipq32 ;;
+		ipq64soft) VALID_STRING=ipq64 ;;
+		*) echo_date "无法识别本机软件中心平台，已取消离线安装。"; exit_tar_install 1 ;;
+	esac
+	# Keep compatibility with the existing untagged offline package.
+	if [ "$MODULE_NAME" != shadowsocks ] && ! package_supports "$SCRIPT_AB_DIR/.valid" "$VALID_STRING"; then
 		echo_date "你上传的离线安装包不是ASUS ${VALID_STRING}平台的离线包！！！"
 		echo_date "请上传正确的离线安装包！！！"
 		echo_date "删除相关文件并退出..."

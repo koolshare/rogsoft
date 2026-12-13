@@ -2,6 +2,9 @@
 
 source /koolshare/scripts/base.sh
 
+# SDK620 prepares its HND compatibility tools in the read-only ROM.
+softfp_list=/rom/etc/koolshare/lib-softfp/bin.list
+
 detect(){
 	if [ ! -d "/jffs/.koolshare" ];then
 		/usr/bin/jffsinit.sh
@@ -15,15 +18,14 @@ detect(){
 	chmod 755 /koolshare/perp/httpdb/* >/dev/null 2>&1
 	chmod 755 /koolshare/scripts/* >/dev/null 2>&1
 
-	# ssh PATH environment
-	rm -rf /jffs/configs/profile.add >/dev/null 2>&1
-	rm -rf /jffs/etc/profile >/dev/null 2>&1
-	source_file=$(cat /etc/profile|awk '{print $NF}'|grep -E "profile"|grep "jffs"|grep "/"|head -n1)
-	source_path=$(dirname $source_file)
-	if [ -n "${source_file}" -a -n "${source_path}" ];then
-		rm -rf ${source_file} >/dev/null 2>&1
-		mkdir -p ${source_path}
-		ln -sf /koolshare/scripts/base.sh ${source_file} >/dev/null 2>&1
+	# SDK620 owns its profile setup. Elsewhere only create a missing hook.
+	if [ ! -f "$softfp_list" ]; then
+		local profile
+		profile=$(awk '$NF == "/jffs/configs/profile.add" || $NF == "/jffs/etc/profile" {print $NF; exit}' /etc/profile)
+		if [ -n "$profile" ] && [ ! -e "$profile" ] && [ ! -L "$profile" ]; then
+			mkdir -p "${profile%/*}"
+			ln -s /koolshare/scripts/base.sh "$profile"
+		fi
 	fi
 
 	# make sure software center install script exist
@@ -135,6 +137,13 @@ set_premissions(){
 }
 
 set_value(){
+	if [ -f "$softfp_list" ]; then
+		if [ "$(nvram get 3rd-party)" != merlin ]; then
+			nvram set 3rd-party=merlin
+			nvram commit
+		fi
+		return 0
+	fi
 	nvram set 3rd-party=merlin
 	nvram set jffs2_scripts=1
 	nvram unset rc_service

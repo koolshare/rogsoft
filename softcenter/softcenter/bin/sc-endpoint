@@ -10,18 +10,22 @@ repo_for_tag() {
         *) return 1 ;;
     esac
 }
-platform() {
-    case "$0" in
-        /cifs2/.koolshare/bin/sc-endpoint) root=/cifs2/.koolshare ;;
-        *) root=/koolshare ;;
-    esac
+case "$0" in
+    /cifs2/.koolshare/bin/sc-endpoint) root=/cifs2/.koolshare ;;
+    *) root=/koolshare ;;
+esac
+marker_repo() {
+    [ -f "$1" ] || return 1
+    repo_for_tag "$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' "$1" 2>/dev/null)"
+}
+verified_platform() {
     # The read-only firmware and the installed center each have a dedicated
     # single-platform marker. Plugins sometimes overwrite the shared .valid.
-    if [ "$root" = /cifs2/.koolshare ] && [ -r "$root/bin/sc-platform" ]; then
-        repo_for_tag "$(cat "$root/bin/sc-platform")" && return
+    if [ "$root" = /cifs2/.koolshare ]; then
+        marker_repo "$root/bin/sc-platform" && return
     fi
     for marker in /rom/etc/koolshare/bin/sc-platform "$root/bin/sc-platform" /rom/etc/koolshare/.valid; do
-        [ -r "$marker" ] && repo_for_tag "$(cat "$marker")" && return
+        marker_repo "$marker" && return
     done
 
     # Older images have neither marker. An ODM alias can hide the product ID.
@@ -36,10 +40,25 @@ platform() {
             GS7_PRO|GS7_PRO_MAX|GT-BE96|GT-BE98|GT-BE98_PRO|TUF-BE3600|TUF-BE3600_V2) echo rogsoft; return ;;
         esac
     done
-    # Legacy fallback only. Never pick the first entry of a plugin's list.
-    tag=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' "$root/.valid" 2>/dev/null)
-    repo_for_tag "$tag" && return
-    repo_for_tag "$(cat "$root/cdn/platform" 2>/dev/null)"
+    return 1
+}
+legacy_platform() {
+    # Plugin-writable markers may fill an empty key, but must never redirect a saved URL.
+    marker_repo "$root/.valid" || marker_repo "$root/cdn/platform"
+}
+# Recognize only the five exact official HTTPS roots. Keep any mirror, extra
+# path, non-standard port or already-correct URL byte for byte.
+wrong_source_mode() {
+    local base=${1%/} other
+    case "$repo" in rogsoft|mtksoft|qcasoft|ipq32soft|ipq64soft) ;; *) return 1 ;; esac
+    for other in rogsoft mtksoft qcasoft ipq32soft ipq64soft; do
+        [ "$other" != "$repo" ] || continue
+        case "$base" in
+            "https://$other.ddnsto.com") echo direct; return ;;
+            "https://asusgo.koolcenter.com/$other") echo cdn; return ;;
+        esac
+    done
+    return 1
 }
 valid_url() {
     case "$1" in http://*|https://*) ;; *) return 1 ;; esac
@@ -48,7 +67,7 @@ valid_url() {
     case "$1" in *[[:space:][:cntrl:]]*|*'@'*|*'?'*|*'#'*|*'\'*|*/../*|*/..) return 1 ;; esac
 }
 case "$1" in
-    platform) platform; exit $? ;;
+    platform) verified_platform || legacy_platform; exit $? ;;
     old-page)
         [ -r "$2" ] || exit 1
         if grep -Fq 'sc-endpoint-v1 koolcenter' "$2"; then exit 0; fi
@@ -101,7 +120,12 @@ exec 8>"$state/lock" || exit 1
 flock 8 || exit 1
 pidof skipd >/dev/null || exit 1
 value=$(dbus get softcenter_home_url) || exit 1
-repo=$(platform) || repo=''
+verified=
+if repo=$(verified_platform); then
+    verified=1
+else
+    repo=$(legacy_platform) || repo=''
+fi
 # Debug reset can restore an older ROM with no markers. The running center
 # records its platform before JFFS is cleared. Never accept a URL here.
 if [ "$1" = reset ] && [ -z "$repo" ]; then
@@ -127,10 +151,13 @@ case "$1" in
     get|init)
         if [ -n "$value" ]; then
             valid_url "$value" || exit 3
-            printf '%s\n' "$value"; exit 0
-        fi
-        mode=$(dbus get cdn_mode) || exit 1
-        [ "$mode" = direct ] || mode=cdn ;;
+            if [ -z "$verified" ] || ! mode=$(wrong_source_mode "$value"); then
+                printf '%s\n' "$value"; exit 0
+            fi
+        else
+            mode=$(dbus get cdn_mode) || exit 1
+            [ "$mode" = direct ] || mode=cdn
+        fi ;;
     *)
         [ -z "$(dbus get softcenter_installing_name)" ] &&
         [ -z "$(dbus get softcenter_installing_todo)" ] || exit 1

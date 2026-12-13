@@ -22,7 +22,8 @@ manager=/koolshare/bin/sc-endpoint
 native=
 if [ -x "$manager" ] && "$manager" capable; then native=cdn; fi
 
-# Package tags are stamped by the builder. Old centers may lack a system tag.
+# A CDN package always targets one repository. On a native center the
+# manager resolves its own ROM/package markers before the shared .valid.
 repo_for_tag() {
     case "$1" in
         hnd|hnd_v7|hnd_v8) printf '%s' rogsoft ;;
@@ -30,22 +31,24 @@ repo_for_tag() {
         *) return 1 ;;
     esac
 }
-package_tag=$(cat /koolshare/cdn/platform 2>/dev/null)
-system_tag=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' /koolshare/.valid 2>/dev/null)
+read_tag() {
+    sed 's/^[[:space:]]*//;s/[[:space:]]*$//' "$1" 2>/dev/null
+}
+package_tag=$(read_tag /koolshare/cdn/platform)
 repo=$(repo_for_tag "$package_tag")
 platform_error=
 if [ -z "$repo" ]; then
     platform_error="插件平台标记缺失或无效，请从本机的软件中心重新安装。"
-elif [ -n "$system_tag" ]; then
-    system_repo=$(repo_for_tag "$system_tag")
-    if [ "$system_repo" != "$repo" ]; then
-        platform_error="平台标记不匹配：系统 $system_tag，插件包 $package_tag。已暂停线路切换。"
-    fi
-fi
-if [ -z "$platform_error" ] && [ -n "$native" ]; then
-    managed_repo=$("$manager" platform)
+elif [ -n "$native" ]; then
+    managed_repo=$("$manager" platform) || managed_repo=
     if [ "$managed_repo" != "$repo" ]; then
         platform_error="软件中心平台 ${managed_repo:-未识别} 与插件包 $package_tag 不一致。已暂停线路切换。"
+    fi
+else
+    # No platform API on old centers. Keep their original mismatch guard.
+    system_tag=$(read_tag /koolshare/.valid)
+    if [ -n "$system_tag" ] && [ "$(repo_for_tag "$system_tag")" != "$repo" ]; then
+        platform_error="平台标记不匹配：系统 $system_tag，插件包 $package_tag。已暂停线路切换。"
     fi
 fi
 [ -z "$platform_error" ] || repo=
@@ -260,7 +263,9 @@ choose() {
     read_config && known_pair || fail "检测到服务器配置变化，请刷新后重试。"
     [ "$(center_type)" = "$kind" ] || fail "活动软件中心已改变，请刷新后重试。"
     if [ -n "$native" ]; then
-        "$manager" capable && "$manager" "$mode" >/dev/null || fail "地址保存失败，请刷新状态。"
+        # The probe may outlive a center update. Check the active platform again.
+        "$manager" capable && [ "$("$manager" platform)" = "$repo" ] || fail "软件中心平台已改变，请刷新状态。"
+        "$manager" "$mode" >/dev/null || fail "地址保存失败，请刷新状态。"
         schedule "" || fail "地址已保存，旧兼容任务清理失败。"
         dbus set "cdn_mode=$mode" || fail "地址已保存，模式偏好保存失败。"
         note "已切换到 $(url_for "$mode")。请重新打开软件中心页面。"

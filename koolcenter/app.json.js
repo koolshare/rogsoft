@@ -611,7 +611,7 @@
         }
     ],
     "home_url": "https://raw.githubusercontent.com/koolshare/koolshare.github.io/master",
-    "md5": "afc0c2300877975ed1c341f7ba047413",
+    "md5": "e0f6094908355b91d80ab4eb8c71369d",
     "tar_url": "koolcenter/softcenter.tar.gz",
     "version": "1.9.67"
 }

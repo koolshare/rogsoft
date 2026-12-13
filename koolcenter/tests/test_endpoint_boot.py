@@ -231,3 +231,107 @@ esac
         (self.root / "softcenter_installing_name").write_text("busy")
         self.invoke("direct", ok=False)
         self.assertEqual(self.invoke("init"), "https://asusgo.koolcenter.com/ipq64soft")
+
+    def test_correct_only_cross_platform_official_roots(self):
+        for tag, repo in REPOS.items():
+            self.mark(tag)
+            for source in REPOS.values():
+                if repo == source:
+                    continue
+                for template in ("https://{}.ddnsto.com", "https://asusgo.koolcenter.com/{}"):
+                    with self.subTest(tag=tag, url=template.format(source)):
+                        self.url.write_text(template.format(source) + "/")
+                        expected = template.format(repo)
+                        self.assertEqual(self.invoke("init"), expected)
+                        before = self.writes.read_bytes()
+                        self.assertEqual(self.invoke("get"), expected)
+                        self.assertEqual(self.writes.read_bytes(), before)
+
+    def test_shared_marker_cannot_redirect_an_existing_source(self):
+        (self.home / ".valid").write_text("hnd_v8")
+        self.url.write_text("https://mtksoft.ddnsto.com")
+        self.assertEqual(self.invoke("init"), self.url.read_text())
+        self.assertEqual(self.url.read_text(), "https://mtksoft.ddnsto.com")
+        self.mark("hnd")
+        for url in ["https://rogsoft.ddnsto.com/", "https://mtksoft.ddnsto.com:8443",
+                    "https://mtksoft.ddnsto.com/mirror", "https://mtksoft.ddnsto.com.example",
+                    "https://asusgo.koolcenter.com/mtksoft/custom",
+                    "https://other.example/mtksoft", "https://asusgo.koolcenter.com/other"]:
+            self.url.write_text(url)
+            self.assertEqual(self.invoke("init"), url)
+            self.assertEqual(self.url.read_text(), url)
+
+    def test_offline_package_exact_tags(self):
+        src = (CORE / "scripts/ks_tar_install.sh").read_text()
+        check = src[src.index("package_supports(){"):src.index("install_tar(){")]
+        self.tool("package-check", check + 'package_supports "$@"')
+        package = self.root / "package.valid"
+        for tags, supported in [("hnd_v8", ["hnd"]), ("hnd_v7\r\n", ["hnd"]),
+                                ("qca hnd_v8\nmtk", ["qca", "hnd", "mtk"]),
+                                ("ipq32,ipq64", ["ipq32", "ipq64"]),
+                                ("fakehnd hnd_v80 qca-bad", []), ("", [])]:
+            package.write_text(tags)
+            for tag in REPOS:
+                with self.subTest(tags=tags, tag=tag):
+                    self.invoke(str(package), self.bin / "package-check", tag in supported, (tag,))
+
+    def cdn_fixture(self):
+        # Run the plugin's actual status and switch paths, with no external requests.
+        script = (CORE.parents[1] / "cdn/cdn/cdn/endpoint.sh").read_text()
+        script = re.sub(r"/(?:koolshare|tmp)\b", lambda m: str(self.root) + m[0], script)
+        self.tool("endpoint.sh", script.split("\n", 1)[1])
+        self.tool("cru", 'echo "$@" >> cron-calls')
+        (self.home / "cdn").mkdir()
+        (self.home / "webs").mkdir()
+        (self.home / "scripts").mkdir()
+        (self.home / "webs/Module_Softcenter.asp").write_text("sc-endpoint-v1 koolcenter")
+        for name in ["scripts/ks_app_install.sh", "bin/kscore.sh"]:
+            (self.home / name).write_text(str(self.endpoint))
+        return self.bin / "endpoint.sh", self.home / "cdn/platform", self.home / ".valid"
+
+    def test_native_cdn_uses_manager_and_checks_package_separately(self):
+        plugin, package, valid = self.cdn_fixture()
+        for tag, repo in REPOS.items():
+            self.mark(tag)
+            package.write_text(tag)
+            for shared in ["hnd_v8", "qca hnd", "mtk", "hnd_v7", ""]:
+                with self.subTest(platform=tag, shared=shared):
+                    valid.write_text(shared)
+                    self.url.write_text("https://asusgo.koolcenter.com/" + repo)
+                    self.assertEqual(self.invoke("status", plugin).splitlines()[0], "direct")
+                    self.invoke("direct", plugin)
+                    self.assertEqual(self.url.read_text(), "https://" + repo + ".ddnsto.com")
+                    self.assertEqual(valid.read_text(), shared)
+            for wrong in ["mtk" if tag == "hnd" else "hnd_v8", "qca hnd", ""]:
+                package.write_text(wrong)
+                self.assertEqual(self.invoke("status", plugin).splitlines()[0], "none")
+                self.invoke("direct", plugin, ok=False)
+        self.assertFalse((self.root / "tmp/.softcenter-cdn/watch.pid").exists())
+
+    def test_native_hnd_aliases_do_not_mask_wrong_platform(self):
+        plugin, package, valid = self.cdn_fixture()
+        marker = self.bin / "sc-platform"
+        self.url.write_text("https://rogsoft.ddnsto.com")
+        for tag in ("hnd", "hnd_v7", "hnd_v8"):
+            marker.write_text("  " + tag + "\r\n")
+            package.write_text(tag)
+            valid.write_text("mtk")
+            self.assertEqual(self.invoke("platform"), "rogsoft")
+            self.assertEqual(self.invoke("status", plugin).splitlines()[0], "cdn")
+            self.mark("mtk")
+            valid.write_text(tag)
+            self.assertEqual(self.invoke("platform"), "mtksoft")
+            self.assertEqual(self.invoke("status", plugin).splitlines()[0], "none")
+
+    def test_legacy_cdn_hnd_aliases_and_mismatch(self):
+        plugin, package, valid = self.cdn_fixture()
+        self.endpoint.unlink()
+        (self.home / "webs/Module_Softcenter.asp").write_text('nvram_get("sc_url")')
+        (self.root / "nvram_sc_url").write_text("https://rogsoft.ddnsto.com")
+        for tag in ["hnd", "hnd_v7", "hnd_v8"]:
+            package.write_text(tag)
+            for shared in ["", "hnd_v8", "hnd_v7", "hnd"]:
+                valid.write_text(shared)
+                self.assertEqual(self.invoke("status", plugin).splitlines()[0], "cdn")
+            valid.write_text("qca")
+            self.assertEqual(self.invoke("status", plugin).splitlines()[0], "none")
