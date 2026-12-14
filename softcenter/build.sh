@@ -3,7 +3,7 @@
 set -eu
 umask 022
 
-VERSION=1.9.31
+VERSION=1.9.32
 entry=${0##*/}
 case "$entry" in
     build_*.sh) platform=${entry#build_}; platform=${platform%.sh} ;;
