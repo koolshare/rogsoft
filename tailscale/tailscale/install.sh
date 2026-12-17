@@ -6,12 +6,20 @@ umask 077
 src=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/koolshare
 tx=$root/.tailscale-upgrade
-cfg=$root/scripts/tailscale_config
+# The installed control script can change at the transaction boundary.
+config_path() {
+    if [ -x "$1/scripts/tailscale_config.sh" ]; then
+        printf '%s' "$1/scripts/tailscale_config.sh"
+    else
+        printf '%s' "$1/scripts/tailscale_config"
+    fi
+}
+cfg=$(config_path "$root")
 statefile=$root/configs/tailscale/tailscaled.state
 files='bin/tailscale.combined bin/tailscale bin/tailscaled
-scripts/tailscale_config scripts/tailscale_mem scripts/tailscale_prefix scripts/tailscale_fettle scripts/tailscale_tsnets scripts/tailscale_status scripts/tailscale_ncheck
+res/tailscale-monitor.js scripts/tailscale_monctl.sh scripts/tailscale_monitor scripts/tailscale_config.sh scripts/tailscale_mem scripts/tailscale_prefix scripts/tailscale_fettle.sh scripts/tailscale_tsnets.sh scripts/tailscale_status.sh scripts/tailscale_ncheck.sh
 webs/Module_tailscale.asp res/icon-tailscale.png init.d/S96tailscale.sh init.d/N96tailscale.sh scripts/uninstall_tailscale.sh'
-keys='tailscale_mem_mode tailscale_lan_cidr tailscale_custom_routes tailscale_custom_prefixes tailscale_managed_routes tailscale_peer_relay tailscale_enable tailscale_version tailscale_accept_routes tailscale_advertise_routes tailscale_proxy_compat tailscale_exit_node tailscale_snat tailscale_snat_pending tailscale_ipv4 tailscale_ipv6 softcenter_module_tailscale_version softcenter_module_tailscale_install softcenter_module_tailscale_name softcenter_module_tailscale_title softcenter_module_tailscale_description'
+keys='tailscale_monitor_selection tailscale_mem_mode tailscale_lan_cidr tailscale_custom_routes tailscale_custom_prefixes tailscale_managed_routes tailscale_peer_relay tailscale_enable tailscale_version tailscale_accept_routes tailscale_advertise_routes tailscale_proxy_compat tailscale_exit_node tailscale_snat tailscale_snat_pending tailscale_ipv4 tailscale_ipv6 softcenter_module_tailscale_version softcenter_module_tailscale_install softcenter_module_tailscale_name softcenter_module_tailscale_title softcenter_module_tailscale_description'
 fail() { echo_date "$*" >&2; exit 1; }
 exists() { [ -e "$1" ] || [ -L "$1" ]; }
 status_json() {
@@ -106,7 +114,7 @@ restore_keys() {
     local k v
     for k in $keys; do
         # A journal created by the previous installer predates the route keys.
-        case "$k" in tailscale_lan_cidr|tailscale_custom_*|tailscale_managed_routes)
+        case "$k" in tailscale_monitor_selection|tailscale_lan_cidr|tailscale_custom_*|tailscale_managed_routes)
             [ -f "$tx/db/$k" ] || continue ;;
         esac
         v=$(cat "$tx/db/$k") || return 1
@@ -114,12 +122,13 @@ restore_keys() {
     done
 }
 rollback() {
-    local rel target
+    local rel target oldcfg
     echo_date '安装未完成，正在恢复原文件及运行状态。'
     if [ -f "$tx/switched" ]; then
         if ! stop_service; then
-            [ -x "$tx/old/scripts/tailscale_config" ] || return 1
-            "$tx/old/scripts/tailscale_config" stop 8>&- 9>&- || :
+            oldcfg=$(config_path "$tx/old")
+            [ -x "$oldcfg" ] || return 1
+            "$oldcfg" stop 8>&- 9>&- || :
             if pidof tailscaled >/dev/null; then return 1; fi
         fi
     fi
@@ -141,6 +150,7 @@ rollback() {
             cp -p "$tx/identity" "$statefile.restore" && mv -f "$statefile.restore" "$statefile" || return 1
         elif [ -f "$tx/no-identity" ]; then rm -f "$statefile" || return 1; fi
     fi
+    cfg=$(config_path "$root")
     restore_keys || return 1
     if [ -f "$tx/running" ] && ! pidof tailscaled >/dev/null; then start_checked old || return 1; fi
     echo_date '原文件、节点身份和启停状态已恢复。'
@@ -183,9 +193,25 @@ case "$local_tag" in hnd_v7|hnd_v8) local_tag=hnd;; esac
 if [ -n "$local_tag" ] && [ -s "$src/.valid" ]; then
     grep -Fxq "$local_tag" "$src/.valid" || fail '候选包的平台与本机不符。'
 fi
+# Some HND routers have a 64-bit kernel but run a 32-bit BusyBox.
+# Use the kernel architecture, never userspace bitness or the .valid suffix.
+core=$src/bin/tailscale.combined
+if grep -Fxq hnd "$src/.valid"; then
+    case "$(uname -m)" in
+        aarch64|arm64) core=$src/bin/tailscale.arm64 ;;
+        armv7*|armv8l) ;;
+        *) fail '无法识别 HND 内核架构，保留当前安装。' ;;
+    esac
+fi
+source_file() {
+    case "$1" in
+        bin/tailscale.combined) printf '%s' "$core" ;;
+        scripts/uninstall_tailscale.sh) printf '%s' "$src/uninstall.sh" ;;
+        *) printf '%s' "$src/$1" ;;
+    esac
+}
 for rel in $files; do
-    candidate="$src/$rel"
-    [ "$rel" != scripts/uninstall_tailscale.sh ] || candidate="$src/uninstall.sh"
+    candidate=$(source_file "$rel")
     case "$rel" in
         bin/tailscale|bin/tailscaled) [ -L "$candidate" ] && [ "$(readlink "$candidate")" = tailscale.combined ] || fail "程序链接异常：$rel";;
         *) [ -s "$candidate" ] && [ -f "$candidate" ] && [ ! -L "$candidate" ] || fail "候选文件缺失：$rel";;
@@ -195,20 +221,22 @@ for rel in $files; do
     [ ! -d "$target" ] || fail "目标路径异常：$rel"
     if ! same_file "$candidate" "$target"; then echo "$rel" >> "$tx/changes"; fi
 done
-core_version=$("$src/bin/tailscale" version | head -n 1)
+# The combined executable selects the CLI by argv[0].
+ln -s "$core" "$tx/tailscale"
+core_version=$("$tx/tailscale" version | head -n 1)
 case "$core_version" in [0-9]*.[0-9]*.[0-9]*) ;; *) fail '候选核心无法在本机运行。';; esac
-[ "$("$src/scripts/tailscale_config" --install-check)" = ready ] || fail '候选脚本无法在本机运行。'
+[ "$("$src/scripts/tailscale_config.sh" --install-check)" = ready ] || fail '候选脚本无法在本机运行。'
 [ "$("$src/scripts/tailscale_prefix" 192.0.2.1)" = 192.0.2.1/32 ] || fail '候选网段校验工具无法在本机运行。'
 "$src/scripts/tailscale_mem" info auto "" | jq -e '.total > 0 and .logKiB >= 128' >/dev/null || fail '内存管理程序无法在本机运行。'
 required=0
 while read -r rel; do
-    candidate="$src/$rel"; [ "$rel" != scripts/uninstall_tailscale.sh ] || candidate="$src/uninstall.sh"
+    candidate=$(source_file "$rel")
     if [ ! -L "$candidate" ]; then bytes=$(wc -c < "$candidate"); required=$((required+(bytes+1023)/1024+4)); fi
 done < "$tx/changes"
 available=$(df -Pk "$root" | awk 'END {print $4}')
 [ "$available" -ge $((required+256)) ] || fail "暂存需约 ${required} KiB，另需预留 256 KiB。旧版保持可用。"
 while read -r rel; do
-    candidate="$src/$rel"; [ "$rel" != scripts/uninstall_tailscale.sh ] || candidate="$src/uninstall.sh"
+    candidate=$(source_file "$rel")
     dir=${rel%/*}
     mkdir -p "$tx/new/$dir" "$tx/old/$dir"
     cp -a "$candidate" "$tx/new/$rel"
@@ -219,11 +247,20 @@ while read -r rel; do
     fi
 done < "$tx/changes"
 for name in config fettle ncheck status tsnets; do
-    rel=scripts/tailscale_$name.sh
+    rel=scripts/tailscale_$name
     if exists "$root/$rel"; then
         [ ! -d "$root/$rel" ] || fail "旧脚本路径异常：$rel"
         mkdir -p "$tx/old/scripts"
         cp -a "$root/$rel" "$tx/old/$rel"
+        echo "$rel" >> "$tx/changes"
+    fi
+done
+# Retire only the transport files belonging to the former internal plugin.
+for rel in scripts/tailscale_fec scripts/tailscale_fecctl.sh scripts/tailscale_fecnet.sh res/tailscale-fec.js; do
+    if exists "$root/$rel"; then
+        [ -f "$root/$rel" ] && [ ! -L "$root/$rel" ] || fail "旧加速文件路径异常：$rel"
+        mkdir -p "$tx/old/${rel%/*}"
+        ln "$root/$rel" "$tx/old/$rel" || cp -p "$root/$rel" "$tx/old/$rel"
         echo "$rel" >> "$tx/changes"
     fi
 done
@@ -247,11 +284,13 @@ if pidof tailscaled >/dev/null; then
 fi
 : > "$tx/active"
 if [ -f "$tx/running" ]; then stop_service || fail '原服务未停止。'; fi
+if [ -x "$root/scripts/tailscale_fecctl.sh" ]; then "$root/scripts/tailscale_fecctl.sh" stop || fail '无法清理旧加速服务。'; fi
 if [ -f "$statefile" ]; then cp -p "$statefile" "$tx/identity"; else : > "$tx/no-identity"; fi
 : > "$tx/switched"
 while read -r rel; do
     if exists "$tx/new/$rel"; then mv -f "$tx/new/$rel" "$root/$rel"; else rm -f "$root/$rel"; fi
 done < "$tx/changes"
+cfg=$root/scripts/tailscale_config.sh
 for pair in accept_routes:1 advertise_routes:1 custom_routes:0 proxy_compat:1 exit_node:0 peer_relay:0; do
     k=tailscale_${pair%:*}
     [ -n "$(dbus get "$k")" ] || dbus set "$k=${pair#*:}"
@@ -269,4 +308,5 @@ dbus set softcenter_module_tailscale_title=Tailscale
 dbus set 'softcenter_module_tailscale_description=基于WireGuard协议的零配置内网穿透安全组网工具！'
 dbus set softcenter_module_tailscale_install=1
 mv "$tx/active" "$tx/committed"
+for k in tailscale_kcp_enable tailscale_kcp_peer tailscale_kcp_transport tailscale_fec_enable tailscale_fec_peer; do dbus remove "$k" || :; done
 echo_date "Tailscale $plver 安装完成。"

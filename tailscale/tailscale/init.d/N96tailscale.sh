@@ -1,3 +1,3 @@
 #!/bin/sh
 
-/koolshare/scripts/tailscale_config $1
+/koolshare/scripts/tailscale_config.sh "$1"

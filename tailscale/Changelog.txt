@@ -1,5 +1,11 @@
-Koolshare Asuswrt-Merlin Tailscale Changelog for HND/AXHND platform
+Koolshare Asuswrt-Merlin Tailscale Changelog for HND, MTK, QCA, IPQ32 and IPQ64
 ===========================================
+2.0.21
+   - Tailscale 核心升级至 1.106.7。HND 安装包同时提供 ARM32 和 ARM64 核心，按照路由器内核架构自动选择，只安装一份。
+   - 新增「连接观测」，按设备查看直连、Peer Relay 或 DERP 路径、实时速率、累计流量和最近 60 秒的速率曲线。
+   - 可选往返探测，查看延迟、P95 和探测丢包。双向测量需两端互选并允许 Tailnet 内 UDP 44983 互访。
+   - 插件的 Shell 脚本改为公开的 .sh 文件，升级会清理旧版加密脚本并保留原有设置。
+
 2.0.20
    - 将 ARM32 和 ARM64 的 Tailscale 核心从 1.106.5 升级至 1.106.6。
    - 更新四套主题下的状态卡片和常用操作，修正运行状态显示，网络配置和内存统计可分标签查看。

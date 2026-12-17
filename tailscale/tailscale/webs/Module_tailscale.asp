@@ -1922,7 +1922,182 @@
 	.ts-ip { font-size: 18px; }
 	.ts-btn-tool .ts-icon { display: none; }
 }
+
+/* Peer observation */
+#tailscale_monitor {
+	--mon-up: var(--ts-link);
+	--mon-down: #64e5bb;
+	--mon-alert: #ffd37d;
+	color: var(--ts-text);
+	font-variant-numeric: tabular-nums;
+	padding: 4px 0 1px;
+}
+#app[skin="ROG"] #tailscale_monitor { --mon-up: #ff8289; }
+#app[skin="TUF"] #tailscale_monitor { --mon-down: #77dcff; }
+#app[skin="TS"] #tailscale_monitor,
+#app[skin="TX"] #tailscale_monitor { --mon-down: #bbb1ff; }
+body#app.ts-ui-light #tailscale_monitor { --mon-up: #0757a6; --mon-down: #087158; --mon-alert: #a44700; }
+#tailscale_monitor [hidden] { display: none !important; }
+#tailscale_monitor span { color: inherit; background: transparent; }
+#tailscale_monitor .mon-controls,
+#tailscale_monitor .mon-flows {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+#tailscale_monitor .mon-controls label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	white-space: nowrap;
+	font-weight: 600;
+	min-width: 0;
+}
+#tailscale_monitor select {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+	height: 32px;
+	font-weight: normal;
+	text-overflow: ellipsis;
+}
+#tsmon-note {
+	margin-top: 12px;
+	padding: 8px 12px;
+	color: var(--ts-text);
+	border-left: 3px solid var(--ts-accent);
+	background: var(--ts-accent-soft);
+	overflow-wrap: anywhere;
+}
+#tsmon-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 28px 8px 20px;
+	gap: 6px;
+	color: var(--ts-muted);
+	text-align: center;
+}
+#tsmon-empty svg { color: var(--ts-link); }
+#tsmon-empty strong { font-size: 15px; }
+#tailscale_monitor .mon-route {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+	margin: 18px 0 3px;
+	font-size: 14px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+#tsmon-self, #tsmon-remote { display: flex; gap: 12px; align-items: center; }
+#tsmon-remote { text-align: right; }
+#tsmon-self::after, #tsmon-remote::before {
+	content: "";
+	flex: 1 0 12px;
+	border-top: 1px dashed var(--ts-accent-border);
+}
+#tailscale_monitor #tsmon-path {
+	border-radius: var(--ts-radius-pill);
+	padding: 3px 11px;
+	font-size: 12px;
+	color: var(--ts-muted);
+	background: var(--ts-surface-alt);
+}
+#tailscale_monitor #tsmon-path[data-path="direct"] { color: var(--ts-ok); background: var(--ts-ok-soft); }
+#tailscale_monitor #tsmon-path[data-path="peer-relay"],
+#tailscale_monitor #tsmon-path[data-path="derp"] { color: var(--ts-link); background: var(--ts-accent-soft); }
+#tsmon-endpoint { text-align: center; color: var(--ts-muted); font-size: 12px; overflow-wrap: anywhere; }
+#tailscale_monitor .mon-flows {
+	margin-top: 15px;
+	gap: 0;
+	padding: 14px 0 10px;
+	border-top: 1px solid var(--ts-border);
+}
+#tailscale_monitor .mon-tx { --series: var(--mon-up); }
+#tailscale_monitor .mon-rx { --series: var(--mon-down); }
+#tailscale_monitor .mon-flows > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 2px 8px;
+	flex-wrap: wrap;
+}
+#tailscale_monitor .mon-flows > .mon-tx { padding-right: 16px; border-right: 1px solid var(--ts-border); }
+#tailscale_monitor .mon-flows > .mon-rx { padding-left: 16px; }
+#tailscale_monitor .mon-flows > div > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#tailscale_monitor .mon-flows i { width: 16px; border-top: 3px solid var(--series); }
+#tailscale_monitor .mon-rx i { border-top-style: dashed; }
+#tailscale_monitor .mon-flows strong { font-size: 19px; line-height: 1.4; color: var(--series); white-space: nowrap; }
+#tailscale_monitor .mon-flows span, #tsmon-since, #tsmon-pairnote, #tailscale_monitor .mon-heading span {
+	font-size: 12px;
+	color: var(--ts-muted);
+}
+#tailscale_monitor .mon-chart {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 12px;
+	margin: 4px 0 8px;
+	padding: 12px 14px 8px;
+	border-radius: var(--ts-radius-sm);
+	background: var(--ts-surface-alt);
+	color: var(--ts-muted);
+	font-size: 11px;
+}
+#tailscale_monitor .mon-chart svg { width: 100%; height: 100px; fill: none; }
+#tailscale_monitor .mon-chart path { vector-effect: non-scaling-stroke; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#tailscale_monitor .mon-chart .mon-grid { stroke: var(--ts-border); stroke-width: 1; }
+#tsmon-rxline { stroke-dasharray: 5 5; }
+#tailscale_monitor .mon-scale, #tailscale_monitor figcaption { display: flex; justify-content: space-between; }
+#tailscale_monitor .mon-scale { flex-direction: column; text-align: right; }
+#tailscale_monitor figcaption { grid-column: 2; }
+#tailscale_monitor .mon-heading {
+	display: flex;
+	gap: 4px 12px;
+	flex-wrap: wrap;
+	align-items: baseline;
+	border-top: 1px solid var(--ts-border);
+	margin: 16px 0 10px;
+	padding-top: 14px;
+}
+#tailscale_monitor .mon-heading strong { font-size: 14px; }
+#tailscale_monitor .mon-metrics {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	font-size: 12px;
+	color: var(--ts-muted);
+}
+#tsmon-direction .mon-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#tailscale_monitor .mon-metrics > div { overflow-wrap: anywhere; padding: 0 14px; border-left: 1px solid var(--ts-border); }
+#tailscale_monitor .mon-metrics > div:first-child { padding-left: 0; border: 0; }
+#tailscale_monitor .mon-metrics > div:last-child { padding-right: 0; }
+#tailscale_monitor .mon-metrics strong { display: block; font-size: 18px; margin-top: 3px; }
+#tailscale_monitor .mon-metrics strong[data-loss="yes"] { color: var(--mon-alert); }
+#tailscale_monitor .mon-metrics small { font-size: 11px; }
+#tsmon-pairnote { margin-top: 10px; }
+@media (max-width: 680px) {
+	#tailscale_monitor .mon-controls { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+	#tailscale_monitor .mon-route { gap: 6px; font-size: 12px; }
+	#tsmon-self, #tsmon-remote { display: block; }
+	#tsmon-self::after, #tsmon-remote::before { display: none; }
+	#tailscale_monitor .mon-flows > div { display: block; }
+	#tailscale_monitor .mon-flows > .mon-tx { padding-right: 7px; }
+	#tailscale_monitor .mon-flows > .mon-rx { padding-left: 7px; }
+	#tailscale_monitor .mon-flows strong { width: 100%; font-size: 15px; }
+	#tailscale_monitor .mon-flows span { font-size: 11px; }
+	#tailscale_monitor .mon-metrics > div { padding: 0 6px; }
+	#tailscale_monitor .mon-metrics strong { font-size: 15px; }
+	#tailscale_monitor .mon-chart { padding: 9px 7px 5px; gap: 3px 6px; }
+}
+@media (max-width: 420px) {
+	#ts_settings_tabs { gap: 0; justify-content: space-between; }
+	#ts_settings_tabs .ts-tab { font-size: 13px; padding-inline: 2px; gap: 4px; }
+}
+@media (max-width: 355px) {
+	#ts_settings_tabs .ts-icon { display: none; }
+}
 </style>
+<script src="/res/tailscale-monitor.js?v=8e343de7552b"></script>
 <script type="text/javascript">
 var odm = '<% nvram_get("productid"); %>';
 var lan_ipaddr = '<% nvram_get("lan_ipaddr"); %>';
@@ -2127,6 +2302,8 @@ function bindSettingsTabs() {
 			visible(item.getAttribute("aria-controls"), active);
 			if (note) visible(note, active);
 		}
+		if (window.tsMonitor) window.tsMonitor(tab.id === "ts_monitor_tab");
+		else if (tab.id === "ts_monitor_tab") E("tsmon-prompt").textContent = "观测组件加载失败，请刷新页面。";
 		if (customEditing && !E("tailscale_main").classList.contains("ts-hidden")) resizeCustomInput();
 	}
 
@@ -2369,7 +2546,7 @@ function requestSnat(action) {
 		timeout: 12000,
 		data: JSON.stringify({
 			id: Math.floor(Math.random() * 100000000),
-			method: "tailscale_config",
+			method: "tailscale_config.sh",
 			params: [action],
 			fields: {}
 		})
@@ -2497,7 +2674,7 @@ function changeLiveSetting(checkbox, name, label, editing) {
 		timeout: 12000,
 		data: JSON.stringify({
 			id: Math.floor(Math.random() * 100000000),
-			method: "tailscale_config",
+			method: "tailscale_config.sh",
 			params: args,
 			fields: {}
 		})
@@ -2878,7 +3055,7 @@ function getStatusSnapshot() {
 		timeout: 8000,
 		data: JSON.stringify({
 			id: Math.floor(Math.random() * 99999999) + 1,
-			method: "tailscale_fettle",
+			method: "tailscale_fettle.sh",
 			params: ["snapshot"],
 			fields: ""
 		}),
@@ -2933,7 +3110,7 @@ function validateCustomRoutes(arg, onValid, onError) {
 		timeout: 8000,
 		data: JSON.stringify({
 			id: Math.floor(Math.random() * 99999999) + 1,
-			method: "tailscale_config",
+			method: "tailscale_config.sh",
 			params: ["route_validate", arg, compareLan ? "1" : "0"],
 			fields: {}
 		})
@@ -2981,7 +3158,7 @@ function submitSettings(customPrefixes) {
 	var id = parseInt(Math.random() * 100000000, 10);
 	var postData = {
 		"id": id,
-		"method": "tailscale_config",
+		"method": "tailscale_config.sh",
 		"params": ["web_submit"],
 		"fields": dbus_new
 	};
@@ -3087,7 +3264,7 @@ function get_log(flag) {
 				timeout: 8000,
 				data: JSON.stringify({
 					id: Math.floor(Math.random() * 99999999) + 1,
-					method: "tailscale_fettle",
+					method: "tailscale_fettle.sh",
 					params: ["core_log"],
 					fields: ""
 				}),
@@ -3190,7 +3367,7 @@ function runCmdModal(type) {
 	var id = parseInt(Math.random() * 100000000, 10);
 	var postData = {
 		"id": id,
-		"method": isStatus ? "tailscale_status" : "tailscale_ncheck",
+		"method": isStatus ? "tailscale_status.sh" : "tailscale_ncheck.sh",
 		"params": [],
 		"fields": ""
 	};
@@ -3294,6 +3471,14 @@ var HELP_DOCS = {
 			+ '<p><strong>开启：</strong>将内核参数 <code>net.ipv4.conf.all.src_valid_mark</code> 设为 <code>0</code>，内核反查来源时忽略数据包标记。</p>'
 			+ '<p><strong>关闭：</strong>设为 <code>1</code>，恢复 Tailscale 的默认路由策略行为。</p>'
 			+ '<div class="ts-help-callout">如果通过命令行让本路由器使用另一台 Tailscale 设备作为 Exit Node，请关闭此模式，以免 WAN 回包被内核丢弃。插件运行时切换立即生效。</div>'
+	},
+	monitor: {
+		title: "连接观测",
+		html: '<p>选择一台设备后，路由器每 2 秒读取一次两端之间的全部流量。当前路径可能是直连、Peer Relay 对等中继或 DERP 中继。空闲时不推测路径。</p>'
+			+ '<p><strong>只看流量</strong>不发送探测包。曲线显示最近 60 秒的速率，采样中断时留空。切换标签或关闭页面后继续采样。切换设备或重启观测会重新累计，切换测量方式保留累计值。</p>'
+			+ '<p><strong>往返探测</strong>约每 4 秒发送一次 TSMP 探测，超时为 2.5 秒。P95 表示 95% 的成功样本延迟不超过该值。往返超时无法判断哪个方向丢包。</p>'
+			+ '<p><strong>往返及双向探测</strong>需要两端互选并开启此模式，且允许两端在 Tailnet 内通过 UDP 44983 互访。每个方向约 2 秒发送一包，每 10 包为一组，最多统计最近 60 包。首次统计需约半分钟，缺少回报时显示等待。探测丢包率仅代表探测包。</p>'
+			+ '<p>主动探测会带来少量流量，可能使连接保持活跃。要停止观测，在设备列表选择「关闭观测」。</p>'
 	},
 	memory: {
 		title: "内存优化模式",
@@ -3497,8 +3682,18 @@ function downloadTextarea(id, filename) {
 														</svg>
 														内存统计
 													</button>
+													<button type="button" class="ts-tab" id="ts_monitor_tab" role="tab" aria-controls="tailscale_monitor" data-note="ts_monitor_note" aria-selected="false" tabindex="-1">
+														<svg class="ts-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+															<path d="M2 12h5l3-8 4 16 3-8h5"/>
+														</svg>
+														连接观测
+													</button>
 												</div>
 												<span id="ts_live_note" class="ts-card-sub" role="status">正在读取配置…</span>
+												<span id="ts_monitor_note" class="ts-card-sub ts-hidden">
+													<span id="tsmon-state">正在读取…</span>
+													<button type="button" class="ts-help-btn" onclick="openHelp('monitor');" aria-label="查看连接观测说明" title="查看连接观测说明">?</button>
+												</span>
 												<span id="ts_memory_note" class="ts-card-sub ts-hidden">
 													<span id="ts-mem-current">等待读取内存数据…</span>
 													<button type="button" id="ts_mem_help" class="ts-help-btn" onclick="openHelp('memory');" aria-label="查看内存优化说明" title="查看内存优化说明">?</button>
@@ -3706,6 +3901,75 @@ function downloadTextarea(id, filename) {
 															<span id="ts-mem-peak" class="ts-kpi-value">—</span>
 														</div>
 													</div>
+												</div>
+											</div>
+											<div id="tailscale_monitor" class="ts-hidden" role="tabpanel" aria-labelledby="ts_monitor_tab">
+												<div class="mon-controls">
+													<label for="tsmon-peer">观测设备
+														<select id="tsmon-peer" class="ts-select" disabled>
+															<option value="">关闭观测</option>
+														</select>
+													</label>
+													<label for="tsmon-mode">测量方式
+														<select id="tsmon-mode" class="ts-select" disabled>
+															<option value="passive">只看流量</option>
+															<option value="round">往返探测</option>
+															<option value="dual">往返及双向探测</option>
+														</select>
+													</label>
+												</div>
+												<div id="tsmon-note" role="status" hidden></div>
+												<div id="tsmon-empty">
+													<svg width="72" height="36" viewBox="0 0 72 36" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+														<circle cx="7" cy="18" r="4"/><circle cx="65" cy="18" r="4"/>
+														<path d="M11 18h13l5-11 8 22 6-16 4 5h14" stroke-linejoin="round"/>
+													</svg>
+													<strong id="tsmon-prompt">正在读取设备列表…</strong>
+													<span id="tsmon-hint"></span>
+												</div>
+												<div id="tsmon-readings" hidden>
+													<div class="mon-route">
+														<span id="tsmon-self"></span>
+														<span id="tsmon-path"></span>
+														<span id="tsmon-remote"></span>
+													</div>
+													<div id="tsmon-endpoint"></div>
+													<div class="mon-flows">
+														<div class="mon-tx">
+															<div><i></i>上传 <strong id="tsmon-txrate">—</strong></div>
+															<span>累计上传 <b id="tsmon-txtotal">—</b></span>
+														</div>
+														<div class="mon-rx">
+															<div><i></i>下载 <strong id="tsmon-rxrate">—</strong></div>
+															<span>累计下载 <b id="tsmon-rxtotal">—</b></span>
+														</div>
+													</div>
+													<figure class="mon-chart" aria-label="最近 60 秒上传与下载速率">
+														<div class="mon-scale"><span id="tsmon-scale">—</span><span>0</span></div>
+														<svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="上传为实线，下载为虚线">
+															<path class="mon-grid" d="M0 2H600 M0 30H600 M0 58H600 M0 86H600"></path>
+															<path id="tsmon-txline" class="mon-tx"></path>
+															<path id="tsmon-rxline" class="mon-rx"></path>
+														</svg>
+														<figcaption><span>60 秒前</span><span>30 秒前</span><span>现在</span></figcaption>
+													</figure>
+													<div id="tsmon-since"></div>
+													<section id="tsmon-quality" hidden>
+														<div class="mon-heading"><strong>往返探测</strong><span>最近最多 60 次 TSMP 探测</span></div>
+														<div class="mon-metrics">
+															<div>当前延迟<strong id="tsmon-rtt">—</strong></div>
+															<div>P95 延迟<strong id="tsmon-p95">—</strong></div>
+															<div>往返丢包<strong id="tsmon-round">—</strong><small id="tsmon-round-count"></small></div>
+														</div>
+													</section>
+													<section id="tsmon-direction" hidden>
+														<div class="mon-heading"><strong>分方向丢包</strong><span>按接收端回报统计</span></div>
+														<div class="mon-metrics">
+															<div><span id="tsmon-up-label"></span><strong id="tsmon-up">—</strong><small id="tsmon-up-count"></small></div>
+															<div><span id="tsmon-down-label"></span><strong id="tsmon-down">—</strong><small id="tsmon-down-count"></small></div>
+														</div>
+														<div id="tsmon-pairnote"></div>
+													</section>
 												</div>
 											</div>
 										</div>
