@@ -1,0 +1,82 @@
+{
+  "schema": 2,
+  "module": "cdn",
+  "common": {
+    "include": [
+      "install.sh",
+      "uninstall.sh",
+      "cdn",
+      "scripts",
+      "webs",
+      "res",
+      "init.d"
+    ]
+  },
+  "platforms": {
+    "hnd": {
+      "copy": [
+        {
+          "from": "bin-hnd/cdn-watch",
+          "to": "bin/cdn-watch",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "mtk": {
+      "copy": [
+        {
+          "from": "bin-mtk/cdn-watch",
+          "to": "bin/cdn-watch",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    },
+    "qca": {
+      "copy": [
+        {
+          "from": "bin-qca/cdn-watch",
+          "to": "bin/cdn-watch",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq32": {
+      "copy": [
+        {
+          "from": "bin-ipq32/cdn-watch",
+          "to": "bin/cdn-watch",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq64": {
+      "copy": [
+        {
+          "from": "bin-ipq64/cdn-watch",
+          "to": "bin/cdn-watch",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    }
+  }
+}

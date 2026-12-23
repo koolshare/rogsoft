@@ -1,0 +1,90 @@
+{
+  "schema": 2,
+  "module": "gostun",
+  "common": {
+    "include": [
+      "install.sh",
+      "uninstall.sh",
+      "res",
+      "webs",
+      "scripts",
+      "LICENSE.zigstun"
+    ]
+  },
+  "platforms": {
+    "hnd": {
+      "copy": [
+        {
+          "from": "bin/zigstun-armv7a",
+          "to": "bin/zigstun-armv7a",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "bin/zigstun-aarch64",
+          "to": "bin/zigstun-aarch64",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    },
+    "qca": {
+      "copy": [
+        {
+          "from": "bin/zigstun-armv5te",
+          "to": "bin/zigstun",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq32": {
+      "copy": [
+        {
+          "from": "bin/zigstun-armv7hf",
+          "to": "bin/zigstun",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq64": {
+      "copy": [
+        {
+          "from": "bin/zigstun-aarch64",
+          "to": "bin/zigstun",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    },
+    "mtk": {
+      "copy": [
+        {
+          "from": "bin/zigstun-aarch64",
+          "to": "bin/zigstun",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    }
+  }
+}

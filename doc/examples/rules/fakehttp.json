@@ -1,0 +1,80 @@
+{
+  "schema": 2,
+  "module": "fakehttp",
+  "common": {
+    "include": [
+      "install.sh",
+      "uninstall.sh",
+      "res",
+      "webs",
+      "scripts"
+    ]
+  },
+  "platforms": {
+    "hnd": {
+      "copy": [
+        {
+          "from": "bin/fakehttp-arm",
+          "to": "bin/fakehttp",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "qca": {
+      "copy": [
+        {
+          "from": "bin/fakehttp-arm",
+          "to": "bin/fakehttp",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq32": {
+      "copy": [
+        {
+          "from": "bin/fakehttp-arm",
+          "to": "bin/fakehttp",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq64": {
+      "copy": [
+        {
+          "from": "bin/fakehttp-arm64",
+          "to": "bin/fakehttp",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    },
+    "mtk": {
+      "copy": [
+        {
+          "from": "bin/fakehttp-arm64",
+          "to": "bin/fakehttp",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    }
+  }
+}

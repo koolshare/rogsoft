@@ -1,0 +1,165 @@
+{
+  "schema": 2,
+  "module": "tailscale",
+  "common": {
+    "include": [
+      "install.sh",
+      "uninstall.sh",
+      "res",
+      "webs",
+      "init.d",
+      "scripts"
+    ],
+    "links": [
+      {
+        "path": "bin/tailscale",
+        "target": "bin/tailscale.combined"
+      },
+      {
+        "path": "bin/tailscaled",
+        "target": "bin/tailscale.combined"
+      }
+    ]
+  },
+  "platforms": {
+    "hnd": {
+      "copy": [
+        {
+          "from": "bin_32/tailscale.combined",
+          "to": "bin/tailscale.combined",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-hnd",
+          "to": "scripts"
+        },
+        {
+          "from": "bin_32/tailscale_monitor",
+          "to": "scripts/tailscale_monitor",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "bin_64/tailscale.combined",
+          "to": "bin/tailscale.arm64",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    },
+    "qca": {
+      "copy": [
+        {
+          "from": "bin_32/tailscale.combined",
+          "to": "bin/tailscale.combined",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-qca",
+          "to": "scripts"
+        },
+        {
+          "from": "bin_32/tailscale_monitor",
+          "to": "scripts/tailscale_monitor",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq32": {
+      "copy": [
+        {
+          "from": "bin_32/tailscale.combined",
+          "to": "bin/tailscale.combined",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-ipq32",
+          "to": "scripts"
+        },
+        {
+          "from": "bin_32/tailscale_monitor",
+          "to": "scripts/tailscale_monitor",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        }
+      ]
+    },
+    "ipq64": {
+      "copy": [
+        {
+          "from": "bin_64/tailscale.combined",
+          "to": "bin/tailscale.combined",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-ipq64",
+          "to": "scripts"
+        },
+        {
+          "from": "bin_64/tailscale_monitor",
+          "to": "scripts/tailscale_monitor",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    },
+    "mtk": {
+      "copy": [
+        {
+          "from": "bin_64/tailscale.combined",
+          "to": "bin/tailscale.combined",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-mtk",
+          "to": "scripts"
+        },
+        {
+          "from": "bin_64/tailscale_monitor",
+          "to": "scripts/tailscale_monitor",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        }
+      ]
+    }
+  }
+}

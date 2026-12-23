@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "module": "demo",
+  "common": {
+    "include": [
+      "install.sh",
+      "uninstall.sh",
+      "scripts",
+      "webs"
+    ],
+    "icon": "res/icon-demo.png"
+  },
+  "platforms": {
+    "hnd": {},
+    "mtk": {
+      "icon": "variants/mtk/icon.png"
+    },
+    "qca": {},
+    "ipq32": {},
+    "ipq64": {}
+  }
+}

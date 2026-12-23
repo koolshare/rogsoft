@@ -1,0 +1,99 @@
+{
+  "schema": 2,
+  "module": "fixit",
+  "common": {
+    "include": [
+      "install.sh",
+      "uninstall.sh",
+      "res",
+      "webs"
+    ]
+  },
+  "platforms": {
+    "hnd": {
+      "copy": [
+        {
+          "from": "bin-hnd/fixit",
+          "to": "bin/fixit",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-hnd",
+          "to": "scripts"
+        }
+      ]
+    },
+    "qca": {
+      "copy": [
+        {
+          "from": "bin-qca/fixit",
+          "to": "bin/fixit",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-qca",
+          "to": "scripts"
+        }
+      ]
+    },
+    "ipq32": {
+      "copy": [
+        {
+          "from": "bin-ipq32/fixit",
+          "to": "bin/fixit",
+          "elf": {
+            "bits": 32,
+            "machine": 40
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-ipq32",
+          "to": "scripts"
+        }
+      ]
+    },
+    "ipq64": {
+      "copy": [
+        {
+          "from": "bin-ipq64/fixit",
+          "to": "bin/fixit",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-ipq64",
+          "to": "scripts"
+        }
+      ]
+    },
+    "mtk": {
+      "copy": [
+        {
+          "from": "bin-mtk/fixit",
+          "to": "bin/fixit",
+          "elf": {
+            "bits": 64,
+            "machine": 183
+          },
+          "executable": true
+        },
+        {
+          "from": "scripts-mtk",
+          "to": "scripts"
+        }
+      ]
+    }
+  }
+}
