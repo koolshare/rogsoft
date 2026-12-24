@@ -336,12 +336,31 @@ function menu_hook(title, tab) {
 	tablink[tablink.length - 1] = new Array("", "Module_serverchan.asp");
 }
 
+function validate_sckey(raw) {
+	var key = (raw || "").replace(/^\s+|\s+$/g, "");
+	if (key == "") {
+		return { valid: false, key: "", message: "提交的表单不能为空!" };
+	}
+	if (key.indexOf("scx-") === 0) {
+		if (!/^scx-([1-9][0-9]{0,19})-(.+)$/.test(key)) {
+			return { valid: false, key: "", message: "Server酱 Max SendKey 格式错误（应为 scx-<UID>-<Secret>，严格区分大小写）!" };
+		}
+	} else if (key.indexOf("sctp") === 0) {
+		if (!/^sctp([0-9]+)t/.test(key)) {
+			return { valid: false, key: "", message: "Server酱³ SendKey 格式错误（应为 sctp<UID>t<Secret>）!" };
+		}
+	}
+	return { valid: true, key: key, message: "" };
+}
+
 function addTr(o) { //添加配置行操作
 	var _form_addTr = document.form;
-	if (trim(_form_addTr.config_sckey.value) == "") {
-		alert("提交的表单不能为空!");
+	var check = validate_sckey(_form_addTr.config_sckey.value);
+	if (!check.valid) {
+		alert(check.message);
 		return false;
 	}
+	_form_addTr.config_sckey.value = check.key;
 	var ns = {};
 	var p = "serverchan";
 	node_max += 1;
@@ -349,11 +368,11 @@ function addTr(o) { //添加配置行操作
 	var params = ["config_sckey"];
 	if (!myid) {
 		for (var i = 0; i < params.length; i++) {
-			ns[p + "_" + params[i] + "_" + node_max] = $('#' + params[i]).val();
+			ns[p + "_" + params[i] + "_" + node_max] = check.key;
 		}
 	} else {
 		for (var i = 0; i < params.length; i++) {
-			ns[p + "_" + params[i] + "_" + myid] = $('#' + params[i]).val();
+			ns[p + "_" + params[i] + "_" + myid] = check.key;
 		}
 	}
 	//回传网页数据给dbus接口，此处回传不同于form表单回传
@@ -571,6 +590,7 @@ function version_show() {
                                         <i>1. 登录：</i>用微信<a href="https://sct.ftqq.com" target="_blank"><i>登入网站</i></a>，就能获得一个<a href="https://sct.ftqq.com/sendkey" target="_blank"><i>SendKey</i></a>（在「<a href="https://sct.ftqq.com/sendkey" target="_blank"><i>Key&API</i></a>」页面）<br>
                                         <i>2. 设置消息通道：</i>默认开通服务号通道，其他通道可点击「<a href="https://sct.ftqq.com/forward" target="_blank"><i>通道配置</i></a>」<br>
                                         <i>3. 发消息：</i>将获得到的<a href="https://sct.ftqq.com/sendkey" target="_blank"><i>SendKey</i></a>填入插件中并勾选相应选项提交即可。<br>
+                                        <i>* 支持版本：</i>支持 Server酱 Turbo（<code>SCT...</code>）、Server酱³（<code>sctp...</code>）及 <a href="https://doc.max.ft07.com/" target="_blank"><i>Server酱 Max</i></a>（<code>scx-...</code>，严格区分大小写）。<br>
                                     </div>
                                     <table width="100%" border="1" align="center" cellpadding="4" cellspacing="0" bordercolor="#6b8fa3" class="FormTable">
                                         <tr id="switch_tr">
@@ -645,7 +665,7 @@ function version_show() {
                                     </table>
                                     <table id="conf_table" width="100%" border="1" align="center" cellpadding="4" cellspacing="0" class="FormTable_table" style="margin-top:8px;">
                                         <tr>
-                                            <th>SCKEY(最少需要一个接收人)</th>
+                                            <th>SendKey / SCKEY(最少需要一个接收人，支持 Turbo / Server酱³ / Max)</th>
                                             <th>修改</th>
                                             <th>添加/删除</th>
                                         </tr>
