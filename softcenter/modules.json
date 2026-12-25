@@ -3,6 +3,7 @@
 {"module": "openlist", "branch":"master", "git_source": "https://github.com/everstu/Koolcenter_openlist.git"},
 {"module": "rustdesk", "branch":"master", "git_source": "https://github.com/everstu/Koolcenter_rustdesk.git"},
 {"module": "onehub", "branch":"master", "git_source": "https://github.com/everstu/Koolcenter_onehub.git"},
+{"module": "nginx", "branch":"main", "git_source": "https://github.com/vj23456/MerlinNginx.git"},
 {"module": "querydns", "branch":"main", "git_source": "https://github.com/vj23456/QueryDNS.git"},
 {"module": "wangxinyun", "branch":"main", "git_source": "https://github.com/jannson/wangxinyun.git"},
 {"module": "iptvbridge", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_iptvbridge.git"},
