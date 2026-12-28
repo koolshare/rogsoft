@@ -17,7 +17,7 @@ config_path() {
 cfg=$(config_path "$root")
 statefile=$root/configs/tailscale/tailscaled.state
 files='bin/tailscale.combined bin/tailscale bin/tailscaled
-res/tailscale-monitor.js scripts/tailscale_monctl.sh scripts/tailscale_monitor scripts/tailscale_config.sh scripts/tailscale_mem scripts/tailscale_prefix scripts/tailscale_fettle.sh scripts/tailscale_tsnets.sh scripts/tailscale_status.sh scripts/tailscale_ncheck.sh
+res/tailscale-monitor.js scripts/tailscale_monctl.sh scripts/tailscale_monitor scripts/tailscale_config.sh scripts/tailscale_json scripts/tailscale_mem scripts/tailscale_prefix scripts/tailscale_fettle.sh scripts/tailscale_tsnets.sh scripts/tailscale_status.sh scripts/tailscale_ncheck.sh
 webs/Module_tailscale.asp res/icon-tailscale.png init.d/S96tailscale.sh init.d/N96tailscale.sh scripts/uninstall_tailscale.sh'
 keys='tailscale_monitor_selection tailscale_mem_mode tailscale_lan_cidr tailscale_custom_routes tailscale_custom_prefixes tailscale_managed_routes tailscale_peer_relay tailscale_enable tailscale_version tailscale_accept_routes tailscale_advertise_routes tailscale_proxy_compat tailscale_exit_node tailscale_snat tailscale_snat_pending tailscale_ipv4 tailscale_ipv6 softcenter_module_tailscale_version softcenter_module_tailscale_install softcenter_module_tailscale_name softcenter_module_tailscale_title softcenter_module_tailscale_description'
 fail() { echo_date "$*" >&2; exit 1; }
@@ -76,12 +76,12 @@ stop_service() {
     fi
 }
 start_checked() {
-    local restore=$1 action=start worker i=0 sample id st ver previous oldid log=$tx/start.log
+    local restore=$1 action=start worker i=0 sample st expected= previous oldid log=$tx/start.log
     previous=$(cat "$tx/backend")
     oldid=$(cat "$tx/node")
     # Old installers log through tee and can mask a daemon failure. Also
     # check the actual LocalAPI and the same authorized node when applicable.
-    [ "$restore" != new ] || action=install_start
+    if [ "$restore" = new ]; then action=install_start; expected=$core_version; fi
     rm -f "$tx/start.result"
     (
         set +e
@@ -94,15 +94,17 @@ start_checked() {
             return 1
         fi
         sample=$(status_json) || sample=
-        st=$(printf '%s' "$sample" | jq -r '.BackendState // empty')
-        id=$(printf '%s' "$sample" | jq -r '.Self.ID // empty')
-        ver=$(printf '%s' "$sample" | jq -r '.Version // empty')
-        if [ -n "$st" ] && { [ "$restore" = old ] || [ "$ver" = "$core_version" ]; } &&
-           { [ -z "$oldid" ] || [ "$id" = "$oldid" ]; }; then
+        st=$(printf '%s' "$sample" | "$ts_json" verify "$oldid" "$expected") || st=
+        if [ -n "$st" ]; then
             case "$previous/$st" in
                 NeedsLogin/NeedsLogin|NeedsMachineAuth/NeedsMachineAuth) return 0;;
                 */Running|Starting/Starting|Stopped/Stopped)
-                    [ ! -s "$tx/start.result" ] || return 0;;
+                    # The worker may finish while we are querying LocalAPI.
+                    # A nonempty result also includes nonzero exit codes.
+                    if [ -s "$tx/start.result" ]; then
+                        [ "$(cat "$tx/start.result")" = 0 ] || return 1
+                        return 0
+                    fi ;;
             esac
         fi
         sleep 1; i=$((i+1))
@@ -168,6 +170,21 @@ finish() {
     exit "$rc"
 }
 
+# Use the candidate helper even during recovery of a previous upgrade.
+# Some HND routers have a 64-bit kernel but run a 32-bit BusyBox.
+# Use the kernel architecture, never userspace bitness or the .valid suffix.
+core=$src/bin/tailscale.combined
+ts_json=$src/scripts/tailscale_json
+if grep -Fxq hnd "$src/.valid"; then
+    case "$(uname -m)" in
+        aarch64|arm64)
+            core=$src/bin/tailscale.arm64
+            ts_json=$src/scripts/tailscale_json.arm64
+            ;;
+        armv7*|armv8l) ;;
+        *) fail '无法识别 HND 内核架构，保留当前安装。' ;;
+    esac
+fi
 exec 8>/var/lock/tailscale-install.lock
 flock -n 8 || { repair_registration; fail '已有 Tailscale 安装任务。'; }
 exec 9>/var/lock/tailscale.lock
@@ -193,18 +210,9 @@ case "$local_tag" in hnd_v7|hnd_v8) local_tag=hnd;; esac
 if [ -n "$local_tag" ] && [ -s "$src/.valid" ]; then
     grep -Fxq "$local_tag" "$src/.valid" || fail '候选包的平台与本机不符。'
 fi
-# Some HND routers have a 64-bit kernel but run a 32-bit BusyBox.
-# Use the kernel architecture, never userspace bitness or the .valid suffix.
-core=$src/bin/tailscale.combined
-if grep -Fxq hnd "$src/.valid"; then
-    case "$(uname -m)" in
-        aarch64|arm64) core=$src/bin/tailscale.arm64 ;;
-        armv7*|armv8l) ;;
-        *) fail '无法识别 HND 内核架构，保留当前安装。' ;;
-    esac
-fi
 source_file() {
     case "$1" in
+        scripts/tailscale_json) printf '%s' "$ts_json" ;;
         bin/tailscale.combined) printf '%s' "$core" ;;
         scripts/uninstall_tailscale.sh) printf '%s' "$src/uninstall.sh" ;;
         *) printf '%s' "$src/$1" ;;
@@ -227,7 +235,7 @@ core_version=$("$tx/tailscale" version | head -n 1)
 case "$core_version" in [0-9]*.[0-9]*.[0-9]*) ;; *) fail '候选核心无法在本机运行。';; esac
 [ "$("$src/scripts/tailscale_config.sh" --install-check)" = ready ] || fail '候选脚本无法在本机运行。'
 [ "$("$src/scripts/tailscale_prefix" 192.0.2.1)" = 192.0.2.1/32 ] || fail '候选网段校验工具无法在本机运行。'
-"$src/scripts/tailscale_mem" info auto "" | jq -e '.total > 0 and .logKiB >= 128' >/dev/null || fail '内存管理程序无法在本机运行。'
+"$src/scripts/tailscale_mem" info auto "" | "$ts_json" memcheck >/dev/null || fail '内存程序自检或 JSON 解析失败。'
 required=0
 while read -r rel; do
     candidate=$(source_file "$rel")
@@ -271,13 +279,12 @@ fi
 : > "$tx/backend"; : > "$tx/node"
 if pidof tailscaled >/dev/null; then
     sample=$(status_json) || fail '原服务状态无法确认，保留当前安装。'
-    printf '%s' "$sample" | jq -er '.BackendState' > "$tx/backend"
-    printf '%s' "$sample" | jq -r '.Self.ID // empty' > "$tx/node"
+    printf '%s' "$sample" | "$ts_json" state > "$tx/backend"
+    printf '%s' "$sample" | "$ts_json" node > "$tx/node"
     if [ "$(cat "$tx/backend")" = Running ] && [ -z "$(cat "$tx/db/tailscale_snat_pending")" ]; then
         # A running exit node can have newer SNAT preferences than its on-disk profile.
         curl -fsS --max-time 2 --noproxy '*' --unix-socket /var/run/tailscale/tailscaled.sock \
-            http://local-tailscaled.sock/localapi/v0/prefs | jq -er '
-            if .NoSNAT == true then "0" elif .NoSNAT == false then "1" else empty end' \
+            http://local-tailscaled.sock/localapi/v0/prefs | "$ts_json" live_snat \
             > "$tx/live-snat" || fail '原服务的 SNAT 设置无法确认。'
     fi
     : > "$tx/running"

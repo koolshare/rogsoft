@@ -2,7 +2,7 @@
 set -eu
 
 MODULE="tailscale"
-VERSION="2.0.21"
+VERSION="2.0.22"
 TITLE="Tailscale"
 DESCRIPTION="基于WireGuard协议的零配置内网穿透安全组网工具！"
 HOME_URL="Module_tailscale.asp"
@@ -35,8 +35,9 @@ else
     for item in install.sh uninstall.sh init.d res webs; do cp -a "$MODULE/$item" "$payload/"; done
     cp -a "$MODULE/scripts" "$payload/scripts"
     cp -a "$MODULE/scripts-$PLATFORM/." "$payload/scripts/"
-    cp "$MODULE/bin_$bits/tailscale_monitor" "$payload/scripts/"
+    cp "$MODULE/bin_$bits/tailscale_monitor" "$MODULE/bin_$bits/tailscale_json" "$payload/scripts/"
     if [ "$PLATFORM" = hnd ]; then
+        cp "$MODULE/bin_64/tailscale_json" "$payload/scripts/tailscale_json.arm64"
         cp "$MODULE/bin_64/tailscale.combined" "$payload/bin/tailscale.arm64"
     fi
     cp "$MODULE/bin_$bits/tailscale.combined" "$payload/bin/"

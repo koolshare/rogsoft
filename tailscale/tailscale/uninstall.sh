@@ -10,7 +10,7 @@ dbus remove tailscale_monitor_selection
 rm -f /tmp/tailscaled.pid /tmp/.tailscaled-previous.log /tmp/upload/tailscale_log.txt /tmp/upload/tailscaled_log.txt /tmp/upload/tailscale_status.txt /tmp/upload/tailscale_netcheck.txt
 rm -f /koolshare/bin/tailscale /koolshare/bin/tailscaled /koolshare/bin/tailscale.combined
 rm -rf /koolshare/res/icon-tailscale.png >/dev/null 2>&1
-for script in config mem prefix fettle ncheck status tsnets; do
+for script in config json mem prefix fettle ncheck status tsnets; do
 		rm -f "/koolshare/scripts/tailscale_$script" "/koolshare/scripts/tailscale_$script.sh"
 	done
 rm -rf /koolshare/scripts/uninstall_tailscale.sh >/dev/null 2>&1

@@ -1,6 +1,7 @@
 #!/bin/sh
 D=/tmp/tailscale-monitor
 bin=/koolshare/scripts/tailscale_monitor
+ts_json=/koolshare/scripts/tailscale_json
 umask 077
 mkdir -p "$D" || exit 1
 status() {
@@ -40,7 +41,7 @@ settings
 if [ "$1" = view ]; then
  if alive && [ -s "$D/snapshot" ]; then cat "$D/snapshot"; exit; fi
  st=$(status 2>/dev/null) || st='{}'
- printf '%s\n' "$st" | jq -c --arg id "$id" --arg mode "$mode" '{ID:$id,Mode:$mode,Ready:(.BackendState=="Running"),Self:.Self.HostName,Path:"unknown",Note:(if .BackendState!="Running" then "Tailscale 未就绪" elif $id!="" then "监控尚未就绪" else "" end),Peers:[.Peer[]? | {ID,Name:(.HostName//.DNSName)}]|sort_by(.Name)}'
+ printf '%s\n' "$st" | "$ts_json" peers "$id" "$mode"
  exit
 fi
 exec 6>"$D/ctl.lock"; flock -x 6 || exit 1
@@ -52,7 +53,7 @@ case "$1" in
   case "$2" in *[!A-Za-z0-9_-]*) exit 1;; esac
   [ "${#2}" -le 80 ] || exit 1
   case "$3" in passive|round|dual) ;; *) exit 1;; esac
-  if [ -n "$2" ] && [ "$id" != "$2" ]; then status | jq -e --arg id "$2" 'any(.Peer[]?; .ID==$id)' >/dev/null || exit 1; fi
+  if [ -n "$2" ] && [ "$id" != "$2" ]; then status | "$ts_json" has_peer "$2" >/dev/null || exit 1; fi
   old=$val; id=$2; mode=$3
   if [ -z "$id" ]; then dbus remove tailscale_monitor_selection || :; else dbus set "tailscale_monitor_selection=$id:$mode" || exit 1; fi
   if ! start; then

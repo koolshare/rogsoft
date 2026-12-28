@@ -1,6 +1,7 @@
 #!/bin/sh
 
 . /koolshare/scripts/base.sh
+ts_json=/koolshare/scripts/tailscale_json
 
 # LocalAPI avoids decompressing and starting the Go CLI on each page refresh.
 status_json() {
@@ -34,11 +35,7 @@ status_snapshot() {
     status=
     if [ -n "$pid" ]; then status=$(status_json); fi
     memory=$(/koolshare/scripts/tailscale_mem info "$(dbus get tailscale_mem_mode)" "$pid" 2>/dev/null) || memory=null
-    jq -cn --argjson memory "$memory" --argjson s "${status:-null}" --arg pid "$pid" --arg mark "$mark" --arg rows "$rows" '
-        {memory:$memory,pid:$pid,version:($s.Version // ""),state:($s.BackendState // ""),
-         authURL:(if $s.BackendState=="NeedsLogin" then ($s.AuthURL // "") else "" end),mark:$mark,
-         interfaces:[$rows | split("\n")[] | select(length>0) | split("\t") |
-                     {name:.[0],ip:.[1],rx:.[2],tx:.[3]}]}'
+    printf '%s' "${status:-null}" | "$ts_json" snapshot "$memory" "$pid" "$mark" "$rows"
 }
 
 mark=$(cat /proc/sys/net/ipv4/conf/all/src_valid_mark 2>/dev/null)
@@ -65,14 +62,14 @@ if [ -z "$pid" ]; then
     exit 0
 fi
 status=$(status_json)
-version=$(printf '%s' "$status" | jq -r '.Version // empty')
-state=$(printf '%s' "$status" | jq -r '.BackendState // empty')
+version=$(printf '%s' "$status" | "$ts_json" version)
+state=$(printf '%s' "$status" | "$ts_json" state)
 url=""
 case "$state" in
     Running) label="已连接" ;;
     NeedsLogin)
         label="等待登录授权"
-        url=$(printf '%s' "$status" | jq -r '.AuthURL // empty')
+        url=$(printf '%s' "$status" | "$ts_json" auth)
         ;;
     NeedsMachineAuth) label="等待管理员批准此设备" ;;
     Stopped) label="已停止连接" ;;

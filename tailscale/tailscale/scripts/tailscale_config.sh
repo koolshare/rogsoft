@@ -8,6 +8,7 @@ alias echo_date='echo 【$(TZ=UTC-8 date -R +%Y年%m月%d日\ %X)】:'
 LOG_FILE=/tmp/upload/tailscale_log.txt
 LOCK_FILE=/var/lock/tailscale.lock
 PEER_RELAY_PORT=40000
+ts_json=/koolshare/scripts/tailscale_json
 web_request=0
 : "${tailscale_proxy_compat:=1}"
 
@@ -39,10 +40,7 @@ daemon_prefs(){
 snat_prefs(){
 	local prefs
 	prefs=$(daemon_prefs) || return 1
-	printf '%s' "$prefs" | jq -er '
-		select((.NoSNAT | type) == "boolean") |
-		[if .NoSNAT then "0" else "1" end,
-		 if any(.AdvertiseRoutes[]?; . == "0.0.0.0/0" or . == "::/0") then "1" else "0" end] | join(":")'
+	printf '%s' "$prefs" | "$ts_json" snat
 }
 
 # Identify the firmware's IPv4 outbound NAT rules. Numeric listing works even
@@ -80,14 +78,7 @@ snat_required(){
 offline_snat(){
 	local state=/koolshare/configs/tailscale/tailscaled.state
 	if [ ! -s "$state" ]; then echo 0; return; fi
-	jq -er '
-		(if .["_current-profile"] then .[(.["_current-profile"] | @base64d)]
-		 elif has("_daemon") then ._daemon else null end) as $profile |
-		if $profile == null and (.["_current-profile"] // "") != "" then error("missing selected profile")
-		elif $profile == null then "0" else
-			($profile | @base64d | fromjson | .NoSNAT) |
-			if . == true then "0" elif . == false then "1" else error("missing NoSNAT") end
-		end' "$state"
+	"$ts_json" offline_snat < "$state"
 }
 
 # A choice made while the daemon is stopped takes effect on the next start.
@@ -97,7 +88,7 @@ initial_snat(){
 	pending=$(dbus get tailscale_snat_pending)
 	case "$pending" in 0|1) echo "$pending"; return ;; esac
 	if pidof tailscaled >/dev/null; then
-		state=$(/koolshare/scripts/tailscale_fettle.sh --status-json | jq -er '.BackendState') || return 1
+		state=$(/koolshare/scripts/tailscale_fettle.sh --status-json | "$ts_json" state) || return 1
 	fi
 	case "$state" in
 		offline|NeedsLogin|NeedsMachineAuth) offline_snat ;;
@@ -461,9 +452,7 @@ wanted_subnets() {
 }
 
 merge_subnets() {
-	jq -nr --arg before "$1" --arg managed "$2" --arg wanted "$3" '
-		def routes: split(",") | map(select(. != "" and . != "-"));
-		((($before|routes) - ($managed|routes)) + ($wanted|routes)) | unique | join(",")'
+	"$ts_json" merge "$1" "$2" "$3"
 }
 
 # Only inspect the LAN bridge. A modem reached over a WAN interface is a
@@ -620,7 +609,7 @@ start_tailscale(){
 	local state status tries=30
 	while [ "$tries" -gt 0 ]; do
 		status=$(/koolshare/scripts/tailscale_fettle.sh --status-json)
-		state=$(printf '%s' "$status" | jq -r '.BackendState // empty')
+		state=$(printf '%s' "$status" | "$ts_json" state)
 		case "$state" in Running|Starting|Stopped|NeedsLogin|NeedsMachineAuth) break ;; esac
 		tries=$((tries - 1))
 		sleep 1
@@ -655,10 +644,10 @@ start_tailscale(){
 		while [ "$ticks" -lt 720 ]; do
 			kill -0 "$TSPID" 2>/dev/null || return 75
 			status=$(/koolshare/scripts/tailscale_fettle.sh --status-json)
-			state=$(printf '%s' "$status" | jq -r '.BackendState // empty')
+			state=$(printf '%s' "$status" | "$ts_json" state)
 			[ "$state" != Running ] || break
 			if [ "$prompted" -eq 0 ]; then
-				auth_url=$(printf '%s' "$status" | jq -r '.AuthURL // empty')
+				auth_url=$(printf '%s' "$status" | "$ts_json" auth)
 				if [ -n "$auth_url" ]; then
 					echo_date "请访问以下链接进行授权："
 					printf '%s\n' "$auth_url"
@@ -718,8 +707,8 @@ start_tailscale(){
 	tries=10
 	while [ "$tries" -gt 0 ]; do
 		status=$(/koolshare/scripts/tailscale_fettle.sh --status-json)
-		IPV4=$(printf '%s' "$status" | jq -r '(.TailscaleIPs // [])[] | select(contains(":") | not)' | head -n1)
-		IPV6=$(printf '%s' "$status" | jq -r '(.TailscaleIPs // [])[] | select(contains(":"))' | head -n1)
+		IPV4=$(printf '%s' "$status" | "$ts_json" ipv4)
+		IPV6=$(printf '%s' "$status" | "$ts_json" ipv6)
 		if [ -n "$IPV4$IPV6" ]; then break; fi
 		tries=$((tries - 1))
 		sleep 1
@@ -767,8 +756,7 @@ nat_prerouting_rules() {
 	local ip="$1" lan="$2" key port ports= tries="${3:-10}"
 	[ -n "$ip" ] && [ -n "$lan" ] || return 0
 	while :; do
-		port=$(/koolshare/scripts/tailscale_fettle.sh --status-json | jq -r --arg ip "$ip" '
-		first(.Self.PeerAPIURL[]? | select(startswith("http://" + $ip + ":")) | split(":")[-1]) // empty')
+		port=$(/koolshare/scripts/tailscale_fettle.sh --status-json | "$ts_json" peer_port "$ip")
 		[ -z "$port" ] && [ "$tries" -gt 1 ] || break
 		tries=$((tries-1))
 		sleep 1
@@ -874,12 +862,7 @@ read_route_setting(){
 	local prefs
 	prefs=$(daemon_prefs) || return 1
 	local result
-	result=$(printf '%s' "$prefs" | jq -er --arg name "$1" '
-		if $name == "accept_routes" then
-			.RouteAll | select(type == "boolean") | tostring
-		else
-			(.AdvertiseRoutes // []) | map(select(. != "0.0.0.0/0" and . != "::/0")) | sort | join(",")
-		end') || return 1
+	result=$(printf '%s' "$prefs" | "$ts_json" routes "$1") || return 1
 	if [ "$1" = accept_routes ]; then printf '%s\n' "$result"; else prefix_list "$result"; fi
 }
 
@@ -1035,7 +1018,7 @@ relay_status(){
 configure_peer_relay(){
 	local port="$1" i=0 seen sockets
 	if [ -n "$port" ]; then
-		seen=$(relay_status | jq -er '(.UDPPort // "off") | tostring') || return 1
+		seen=$(relay_status | "$ts_json" relay_port) || return 1
 		if [ "$seen" != "$port" ]; then
 			sockets=$(netstat -lnu) || return 1
 			# A WireGuard listener may itself use SO_REUSEPORT. Sharing its
@@ -1045,7 +1028,7 @@ configure_peer_relay(){
 	fi
 	run tailscale set "--relay-server-port=$port" >&2 || return 1
 	while [ "$i" -lt 8 ]; do
-		seen=$(relay_status | jq -er 'if has("UDPPort") then (.UDPPort // "off" | tostring) else empty end') || seen=unknown
+		seen=$(relay_status | "$ts_json" relay_check) || seen=unknown
 		[ "$seen" != "${port:-off}" ] || return 0
 		i=$((i+1))
 		usleep 200000
@@ -1063,7 +1046,7 @@ refresh_relay_input(){
 set_live_relay() (
 	local value="$1" port= old
 	flock -x 7 || return 1
-	old=$(daemon_prefs | jq -er 'if has("ControlURL") then (.RelayServerPort // "off" | tostring) else empty end') || return 1
+	old=$(daemon_prefs | "$ts_json" relay_pref) || return 1
 	[ "$old" != off ] || old=
 	[ "$value" != 1 ] || port=$PEER_RELAY_PORT
 	if configure_peer_relay "$port" && refresh_relay_input && dbus set "tailscale_peer_relay=$value"; then
@@ -1202,11 +1185,14 @@ set_daemon_filter_mode() {
 ensure_daemon_filter() {
 	local prefs mode kind nosnat pending pid seen state=/var/run/tailscale-netfilter-v6 v6=0 nat6=0
 	prefs=$(daemon_prefs) || return 1
-	mode=$(printf '%s' "$prefs" | jq -er '.NetfilterMode') || return 1
-	kind=$(printf '%s' "$prefs" | jq -r '.NetfilterKind // ""')
+	local filter
+	filter=$(printf '%s' "$prefs" | "$ts_json" filter) || return 1
+	mode=${filter%%:*}
+	kind=${filter#*:}
+	kind=${kind%:*}
+	nosnat=${filter##*:}
 	pending=$(dbus get tailscale_netfilter_restore)
 	case "$kind:$mode:$pending" in nftables:*|*:1:*|*:0:) return 0 ;; esac
-	nosnat=$(printf '%s' "$prefs" | jq -r '.NoSNAT')
 	pid=$(pidof tailscaled)
 	seen=$(cat "$state" 2>/dev/null)
 	# IPv6 NAT is optional on these kernels. Remember only hooks the daemon
@@ -1223,7 +1209,7 @@ ensure_daemon_filter() {
 		return 0
 	fi
 	[ "$mode" = 2 ] || [ "$pending" = 2 ] || return 0
-	/koolshare/scripts/tailscale_fettle.sh --status-json | jq -e '.BackendState=="Running"' >/dev/null || return 1
+	/koolshare/scripts/tailscale_fettle.sh --status-json | "$ts_json" running >/dev/null || return 1
 	# Remember the intended mode before the brief transition, including
 	# across a power loss. These masked patches change only NetfilterMode.
 	dbus set tailscale_netfilter_restore=2 || return 1
@@ -1291,12 +1277,12 @@ diagnostic_forward() {
 diagnostic_summary() {
     local status core bits state snat exitnode forced key value rules
     status=$(/koolshare/scripts/tailscale_fettle.sh --status-json 2>/dev/null) || status=
-    core=$(printf '%s' "$status" | jq -r '.Version // empty' 2>/dev/null)
+    core=$(printf '%s' "$status" | "$ts_json" version 2>/dev/null)
     [ -n "$core" ] || core=$(/koolshare/bin/tailscale version 2>/dev/null | head -n 1)
     case "$core" in ''|*[!0-9a-zA-Z.+_-]*) core=未知;; esac
     bits=$(dd if=/koolshare/bin/tailscale.combined bs=1 skip=4 count=1 2>/dev/null | hexdump -v -e '1/1 "%u"')
     case "$bits" in 1) bits=32;; 2) bits=64;; *) bits=未知;; esac
-    state=$(printf '%s' "$status" | jq -r '.BackendState // empty' 2>/dev/null)
+    state=$(printf '%s' "$status" | "$ts_json" state 2>/dev/null)
     case "$state" in Running|Starting|Stopped|NeedsLogin|NeedsMachineAuth|NoState|InUseOtherUser) ;; *) state=未知;; esac
     printf 'Tailscale 诊断摘要\n采集时间：%s\n' "$(date '+%Y-%m-%d %H:%M:%S %z')"
     printf '机型 %s / 平台 %s / 内核 %s %s\n' "$(nvram get productid)" "$(cat /koolshare/.valid 2>/dev/null)" "$(uname -r)" "$(uname -m)"
@@ -1309,7 +1295,7 @@ diagnostic_summary() {
         snat=
     fi
     if [ -n "$status" ]; then
-        printf '%s' "$status" | jq -r '"健康提示数：" + ((.Health // [])|length|tostring) + "；节点在线：" + (if .Self.Online == true then "是" elif .Self.Online == false then "否" else "未知" end)'
+        printf '%s' "$status" | "$ts_json" health
     fi
     printf 'JFFS 可用：%s KiB；可用内存：%s KiB\n' "$(df -Pk /jffs | awk 'END {print $4}')" "$(awk '/^MemAvailable:/ {print $2; found=1} END {if (!found) print "未知"}' /proc/meminfo)"
     exitnode=$(dbus get tailscale_exit_node)
@@ -1334,7 +1320,7 @@ diagnostic_summary() {
     rules=$(ip -4 rule show 2>/dev/null) || { echo 'IPv4 策略路由：不可读取'; return; }
     printf '%s\n' "$rules" | awk '$1=="18:" && ($0 ~ "fwmark 0x7([ /]|$)") {if (/lookup 52([ ]|$)/) ts=1; if (/lookup main([ ]|$)/) lan=1} END {printf "IPv4 回程规则（优先级 18 / mark 7）：表 52 %s；主路由表 %s\n",ts?"有":"无",lan?"有":"无"}'
     if pidof tailscaled >/dev/null; then
-        relay_status 2>/dev/null | jq -r 'if .UDPPort == null then "Peer Relay：关闭" else "Peer Relay：UDP \(.UDPPort)，中继会话 \(.Sessions | length)" end'
+        relay_status 2>/dev/null | "$ts_json" relay_summary
     fi
     if [ -f "$LOG_FILE" ]; then
         # Publish only known event names; lines can contain auth URLs or IPs.
