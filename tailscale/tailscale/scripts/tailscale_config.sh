@@ -266,17 +266,52 @@ wan_link_prefixes() {
 		}'
 }
 
+# Bound nvram reads so a stalled NVRAM query cannot hold locks indefinitely.
+nvram_get_timed() {
+	local key=$1 tmp="/tmp/.ts-nvram.$$.$1" pid i=0 out
+	rm -f "$tmp"
+	# Close lock fds so a stalled nvram child never keeps caller locks open.
+	nvram get "$key" > "$tmp" 2>/dev/null 6>&- 7>&- 8>&- 9>&- &
+	pid=$!
+	while kill -0 "$pid" 2>/dev/null; do
+		if [ "$i" -ge 60 ]; then
+			kill "$pid" 2>/dev/null || :
+			usleep 100000
+			kill -9 "$pid" 2>/dev/null || :
+			wait "$pid" 2>/dev/null || :
+			rm -f "$tmp"
+			return 1
+		fi
+		usleep 50000
+		i=$((i + 1))
+	done
+	wait "$pid" 2>/dev/null || { rm -f "$tmp"; return 1; }
+	out=$(cat "$tmp" 2>/dev/null)
+	rm -f "$tmp"
+	printf '%s' "$out"
+}
+
 # Keep one receipt per rule we add. Serialize cron and NAT callbacks with stop.
 wan_guard() (
 	local action=$1 dir=/var/run/tailscale-wan-routes job=TailscaleWanRoutes
-	local family prefix want rules key receipt devices lan unit pref bits rc=0
+	local family prefix want rules key receipt devices lan unit dev pref bits lock_wait=0 rc=0
 	[ "$action" = on ] || [ -d "$dir" ] || return 0
-	flock -x 6 || return 1
+	# Skip overlapping cron refreshes; bound on/off waits so callers cannot hang.
+	if [ "$action" = refresh ]; then
+		flock -n 6 || return 0
+	else
+		while ! flock -n 6; do
+			[ "$lock_wait" -lt 10 ] || return 1
+			sleep 1
+			lock_wait=$((lock_wait + 1))
+		done
+	fi
 	umask 077
 	case "$action" in
 		on)
 			mkdir -p "$dir" || return 1
-			cru a "$job" "* * * * * /koolshare/scripts/tailscale_config.sh wan_refresh" >/dev/null || return 1
+			# Close lock fds before cru so crond never inherits active locks.
+			cru a "$job" "* * * * * /koolshare/scripts/tailscale_config.sh wan_refresh" >/dev/null 6>&- 7>&- 8>&- 9>&- || return 1
 			: > "$dir/enabled" || return 1 ;;
 		off)
 			[ -d "$dir" ] || return 0
@@ -285,10 +320,13 @@ wan_guard() (
 		*) return 1 ;;
 	esac
 	if [ -f "$dir/enabled" ]; then
-		lan=$(nvram get lan_ifname)
+		lan=$(nvram_get_timed lan_ifname) || return 1
 		devices=""
 		for unit in 0 1; do
-			devices="$devices $(nvram get wan${unit}_ifname) $(nvram get wan${unit}_gw_ifname) $(nvram get wan${unit}_pppoe_ifname)"
+			for key in ifname gw_ifname pppoe_ifname; do
+				dev=$(nvram_get_timed "wan${unit}_${key}") || return 1
+				[ -z "$dev" ] || devices="$devices $dev"
+			done
 		done
 	fi
 	for family in 4 6; do
@@ -360,8 +398,9 @@ wan_guard() (
 		done
 	done
 	if [ "$rc" = 0 ] && [ ! -f "$dir/enabled" ]; then
+		# Close lock fds before cru so crond never inherits active locks.
 		rm -f "$dir/pref4" "$dir/pref6" "$dir/pref4.new" "$dir/pref6.new" "$dir/adding" &&
-			cru d "$job" >/dev/null && rmdir "$dir" || return 1
+			cru d "$job" >/dev/null 6>&- 7>&- 8>&- 9>&- && rmdir "$dir" || return 1
 	fi
 	return "$rc"
 ) 6>/var/lock/tailscale-wan-routes.lock
