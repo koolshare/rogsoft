@@ -70,9 +70,9 @@ input:focus { outline: none; }
 <script type="text/javascript">
 var db_npc = {};
 var npc_log_poll_tries = 0;
-var params_input = ["npc_server_addr", "npc_vkey", "npc_disconnect_timeout", "npc_max_conn", "npc_flow_limit", "npc_rate_limit"];
+var params_input = ["npc_server_addr", "npc_vkey", "npc_proxy_url", "npc_disconnect_timeout", "npc_max_conn", "npc_flow_limit", "npc_rate_limit"];
 var params_select = ["npc_mode", "npc_conn_type", "npc_log_level"];
-var params_check = ["npc_enable", "npc_customize_conf", "npc_auto_reconnection", "npc_crypt", "npc_compress"];
+var params_check = ["npc_enable", "npc_customize_conf", "npc_auto_reconnection", "npc_crypt", "npc_compress", "npc_tls_enable"];
 var params_base64 = ["npc_config"];
 
 function menu_hook(title, tab) {
@@ -122,7 +122,13 @@ function get_dbus_data() {
 		cache: false,
 		success: function(data) {
 			db_npc = (data.result && data.result[0]) ? data.result[0] : {};
-			$("#npc_version_show").html("插件版本：" + (db_npc["npc_version"] || ""));
+			var _pv = db_npc["npc_version"] || "";
+			var _cv = (db_npc["npc_client_version"] || "").replace(/^Version:\s*/, "");
+			var _core = db_npc["npc_core_version"] || "";
+			var _vhtml = "插件版本：" + (_pv || "-");
+			if (_cv) { _vhtml += "　客户端：" + _cv; }
+			if (_core) { _vhtml += "（核心 " + _core + "）"; }
+			$("#npc_version_show").html(_vhtml);
 			conf2obj();
 		}
 	});
@@ -178,6 +184,8 @@ function collect_data() {
 	data["npc_enable"] = E("npc_enable").checked ? "1" : "0";
 	data["npc_mode"] = E("npc_mode").value;
 	data["npc_conn_type"] = E("npc_conn_type").value;
+	data["npc_tls_enable"] = E("npc_tls_enable").checked ? "1" : "0";
+	data["npc_proxy_url"] = E("npc_proxy_url").value;
 	data["npc_server_addr"] = E("npc_server_addr").value;
 	data["npc_vkey"] = E("npc_vkey").value;
 	data["npc_log_level"] = E("npc_log_level").value;
@@ -431,7 +439,7 @@ function npc_submit(){
 										<tr>
 											<th>服务端地址</th>
 											<td>
-												<input type="text" class="input_32_table" id="npc_server_addr" style="width: 320px;" placeholder="1.2.3.4:8024 或 domain:port" />
+												<input type="text" class="input_32_table" id="npc_server_addr" style="width: 320px;" placeholder="1.2.3.4:8024（普通）/ 8025（TLS） 或 domain:port" />
 											</td>
 										</tr>
 										<tr>
@@ -447,6 +455,20 @@ function npc_submit(){
 													<option value="tcp">tcp</option>
 													<option value="kcp">kcp</option>
 												</select>
+											</td>
+										</tr>
+										<tr>
+											<th>TLS 连接</th>
+											<td>
+												<label><input type="checkbox" id="npc_tls_enable" /> tls_enable=true</label>
+												<span class="hint" style="margin-left:10px;">勾选后走服务端 TLS 桥接端口（默认 8025），服务端地址需填对应端口</span>
+											</td>
+										</tr>
+										<tr>
+											<th>代理（可选）</th>
+											<td>
+												<input type="text" class="input_32_table" id="npc_proxy_url" style="width: 320px;" placeholder="socks5://user:pass@127.0.0.1:7891 或 http://ip:port" />
+												<span class="hint" style="margin-left:10px;">经代理连接服务端，留空表示直连</span>
 											</td>
 										</tr>
 										<tr>

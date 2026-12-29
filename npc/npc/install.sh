@@ -44,6 +44,12 @@ install_now() {
 	if [ -z "$(dbus get ${module}_auto_reconnection 2>/dev/null)" ]; then
 		dbus set ${module}_auto_reconnection="true"
 	fi
+	if [ -z "$(dbus get ${module}_tls_enable 2>/dev/null)" ]; then
+		dbus set ${module}_tls_enable="0"
+	fi
+	if [ -z "$(dbus get ${module}_proxy_url 2>/dev/null)" ]; then
+		dbus set ${module}_proxy_url=""
+	fi
 
 	[ ! -L "/koolshare/init.d/N99npc.sh" ] && ln -sf /koolshare/scripts/npc_config.sh /koolshare/init.d/N99npc.sh
 

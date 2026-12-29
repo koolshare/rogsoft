@@ -4,14 +4,14 @@ set -e
 # build script for rogsoft project
 
 MODULE="npc"
-VERSION="0.2"
+VERSION="0.3"
 TITLE="Npc 内网穿透"
 DESCRIPTION="nps 客户端（npc），用于内网穿透"
 HOME_URL="Module_npc.asp"
 TAGS="网络 穿透"
 AUTHOR="sadog"
 LINK="https://github.com/yisier/nps"
-CHANGELOG="上游切换为 yisier/nps（nps 接力维护分支），npc 核心更新至 v0.26.44。"
+CHANGELOG="新增 TLS 连接与代理（socks5/http）配置项，配置文件模式与命令行模式均生效；修复 -debug 默认开启导致日志文件不写入的问题（显式 -debug=false）；版本信息改为分别显示客户端版本与核心版本。"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
