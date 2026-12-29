@@ -4,14 +4,14 @@ set -e
 # build script for rogsoft project
 
 MODULE="npc"
-VERSION="0.1"
+VERSION="0.2"
 TITLE="Npc 内网穿透"
 DESCRIPTION="nps 客户端（npc），用于内网穿透"
 HOME_URL="Module_npc.asp"
 TAGS="网络 穿透"
 AUTHOR="sadog"
-LINK="https://github.com/ehang-io/nps"
-CHANGELOG=""
+LINK="https://github.com/yisier/nps"
+CHANGELOG="上游切换为 yisier/nps（nps 接力维护分支），npc 核心更新至 v0.26.44。"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -82,7 +82,7 @@ do_build() {
 	EOF
 
 	# update app.json.js
-	python "${DIR}/../softcenter/gen_install.py" stage2
+	"$(command -v python3 || command -v python)" "${DIR}/../softcenter/gen_install.py" stage2
 }
 
 do_build

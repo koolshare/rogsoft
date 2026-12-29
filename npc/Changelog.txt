@@ -1,5 +1,8 @@
 npc plugin changelog
 ====================
+0.2
+- 上游仓库由 ehang-io/nps 切换为 yisier/nps（接力维护分支，基于 nps 0.26.10 二开）。
+- 重新打包 npc 客户端，核心版本更新至 v0.26.44（armv7 / arm64，UPX 压缩）。
+
 0.1
 - init: first release
-

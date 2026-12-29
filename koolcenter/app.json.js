@@ -357,17 +357,17 @@
         },
         {
             "author": "sadog",
-            "build_date": "2025-12-29_13:32:38",
-            "changelog": "",
+            "build_date": "2026-12-29_15:33:07",
+            "changelog": "上游切换为 yisier/nps（nps 接力维护分支），npc 核心更新至 v0.26.44。",
             "description": "nps 客户端（npc），用于内网穿透",
             "home_url": "Module_npc.asp",
-            "link": "https://github.com/ehang-io/nps",
-            "md5": "38f68cbc87ceb07ae7577b7774a2fb3e",
+            "link": "https://github.com/yisier/nps",
+            "md5": "5795cb38ffef45f472599553b9d74d86",
             "name": "npc",
             "tags": "网络 穿透",
             "tar_url": "npc/npc.tar.gz",
             "title": "Npc 内网穿透",
-            "version": "0.1"
+            "version": "0.2"
         },
         {
             "author": "sadog",
