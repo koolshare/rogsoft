@@ -1,5 +1,14 @@
 npc plugin changelog
 ====================
+0.3
+- 新增 TLS 连接开关（tls_enable / -tls_enable=true），配置文件与命令行模式均支持，配合服务端 TLS 桥接端口使用。
+- 新增代理配置（conf 为 proxy_url，命令行为 -proxy），支持 socks5://user:pass@ip:port 与 http://ip:port。
+- 修复日志文件不写入：新版 npc 的 -debug 默认 true，日志只进控制台，现显式传 -debug=false，-log_path 生效。
+- 状态与版本显示适配新版 -version 输出（Version / Core version 两行），插件页分别显示客户端版本与核心版本。
+
+0.2
+- 上游仓库由 ehang-io/nps 切换为 yisier/nps（接力维护分支，基于 nps 0.26.10 二开）。
+- 重新打包 npc 客户端，核心版本更新至 v0.26.44（armv7 / arm64，UPX 压缩）。
+
 0.1
 - init: first release
-

@@ -25,6 +25,7 @@ ensure_defaults() {
 	[ -z "${npc_crypt}" ] && npc_crypt="true"
 	[ -z "${npc_compress}" ] && npc_compress="true"
 	[ -z "${npc_customize_conf}" ] && npc_customize_conf="0"
+	[ -z "${npc_tls_enable}" ] && npc_tls_enable="0"
 }
 
 gen_conf_file() {
@@ -43,6 +44,12 @@ gen_conf_file() {
 			conn_type=${npc_conn_type}
 			vkey=${npc_vkey}
 		EOF
+		if [ "${npc_tls_enable}" = "1" ]; then
+			echo "tls_enable=true" >>"${CONF_FILE}"
+		fi
+		if [ -n "${npc_proxy_url}" ]; then
+			echo "proxy_url=${npc_proxy_url}" >>"${CONF_FILE}"
+		fi
 		if [ -n "${npc_auto_reconnection}" ]; then
 			echo "auto_reconnection=${npc_auto_reconnection}" >>"${CONF_FILE}"
 		fi
@@ -85,9 +92,19 @@ check_required() {
 	return 0
 }
 
+read_versions() {
+	_ver_out="$(${BIN} -version 2>/dev/null | tr -d '\r')"
+	_client_ver="$(echo "${_ver_out}" | sed -n 's/^Version:[[:space:]]*//p' | head -n 1)"
+	_core_ver="$(echo "${_ver_out}" | sed -n 's/^Core version:[[:space:]]*//p' | head -n 1)"
+	[ -z "${_client_ver}" ] && _client_ver="$(echo "${_ver_out}" | head -n 1)"
+	[ "${_client_ver}" = "${_core_ver}" ] && _core_ver=""
+}
+
 start_npc() {
 	ensure_defaults
-	dbus set npc_client_version="$(${BIN} -version 2>/dev/null | tr -d '\r' | head -n 1)"
+	read_versions
+	dbus set npc_client_version="${_client_ver}"
+	dbus set npc_core_version="${_core_ver}"
 
 	if [ "${npc_enable}" != "1" ]; then
 		submit_log "准备停止 npc 服务..."
@@ -112,12 +129,20 @@ start_npc() {
 	# clear old log to avoid huge file
 	[ -f "${LOG_FILE}" ] && tail -n 500 "${LOG_FILE}" >"${LOG_FILE}.tmp" 2>/dev/null && mv -f "${LOG_FILE}.tmp" "${LOG_FILE}" 2>/dev/null || true
 
-	args="-log_path=${LOG_FILE} -log_level=${npc_log_level}"
+	# 新版 npc 的 -debug 默认 true（日志只进控制台，start-stop-daemon -b 后等于丢失），
+	# 显式 -debug=false 才会把日志写进 -log_path 指定的文件
+	args="-debug=false -log_path=${LOG_FILE} -log_level=${npc_log_level}"
 	if [ -n "${npc_disconnect_timeout}" ]; then
 		args="${args} -disconnect_timeout=${npc_disconnect_timeout}"
 	fi
 
 	if [ "${npc_mode}" = "cmd" ]; then
+		if [ "${npc_tls_enable}" = "1" ]; then
+			args="${args} -tls_enable=true"
+		fi
+		if [ -n "${npc_proxy_url}" ]; then
+			args="${args} -proxy=${npc_proxy_url}"
+		fi
 		start-stop-daemon -S -q -b -m -p "${PID_FILE}" -x "${BIN}" -- -server="${npc_server_addr}" -vkey="${npc_vkey}" -type="${npc_conn_type}" ${args}
 	else
 		start-stop-daemon -S -q -b -m -p "${PID_FILE}" -x "${BIN}" -- -config="${CONF_FILE}" ${args}

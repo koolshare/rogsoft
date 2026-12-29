@@ -357,17 +357,17 @@
         },
         {
             "author": "sadog",
-            "build_date": "2025-12-29_13:32:38",
-            "changelog": "",
+            "build_date": "2026-12-29_15:51:53",
+            "changelog": "新增 TLS 连接与代理（socks5/http）配置项，配置文件模式与命令行模式均生效；修复 -debug 默认开启导致日志文件不写入的问题（显式 -debug=false）；版本信息改为分别显示客户端版本与核心版本。",
             "description": "nps 客户端（npc），用于内网穿透",
             "home_url": "Module_npc.asp",
-            "link": "https://github.com/ehang-io/nps",
-            "md5": "38f68cbc87ceb07ae7577b7774a2fb3e",
+            "link": "https://github.com/yisier/nps",
+            "md5": "0cf7d150679ee362736502c1aea62d20",
             "name": "npc",
             "tags": "网络 穿透",
             "tar_url": "npc/npc.tar.gz",
             "title": "Npc 内网穿透",
-            "version": "0.1"
+            "version": "0.3"
         },
         {
             "author": "sadog",
