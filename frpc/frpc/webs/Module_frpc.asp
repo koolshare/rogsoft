@@ -1,7 +1,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<!-- plugin version: 3.2 | frpc: 0.72.1 -->
+<!-- plugin version: 3.3 | frpc: 0.72.1 -->
 <meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta HTTP-EQUIV="Pragma" CONTENT="no-cache"/>
@@ -273,16 +273,36 @@
 
 .frpc-title-group {
 	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
 }
 
 .frpc-title {
-	font-size: 18px;
+	font-size: 19px;
 	font-weight: 700;
 	letter-spacing: 0.2px;
+	line-height: 1.2;
 	color: var(--frpc-text);
+}
+
+.frpc-meta-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+.frpc-meta-row .frpc-badge {
+	border-radius: 4px;
+	padding: 3px 9px;
+	font-size: 11.5px;
+	line-height: 1.35;
+}
+
+#app[skin="ROG"] .frpc-meta-row .frpc-badge,
+#app[skin="TUF"] .frpc-meta-row .frpc-badge {
+	border-radius: 3px;
 }
 
 .frpc-badge {
@@ -351,24 +371,94 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	padding: 8px 12px;
+	padding: 10px 14px;
 	margin-bottom: 12px;
 	border-radius: var(--frpc-radius-sm);
-	background: var(--frpc-surface);
-	border: 1px solid var(--frpc-border);
+	background: linear-gradient(90deg, var(--frpc-accent-soft) 0%, var(--frpc-surface) 88%);
+	border: 1px solid var(--frpc-accent-border);
 	border-left: 3px solid var(--frpc-accent);
-	font-size: 12px;
-	color: var(--frpc-muted);
+	font-size: 12.5px;
+	color: var(--frpc-text);
 }
 
-.frpc-notice a {
-	color: var(--frpc-accent);
-	font-weight: 600;
+.frpc-notice-body {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 7px;
+	line-height: 1.5;
+}
+
+.frpc-notice-tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 7px;
+	border-radius: var(--frpc-radius-pill);
+	background: var(--frpc-btn-bg) !important;
+	color: #ffffff !important;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	flex-shrink: 0;
+}
+
+.frpc-notice-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 8px;
+	border-radius: var(--frpc-radius-sm);
+	border: 1px solid var(--frpc-accent);
+	background: var(--frpc-accent-soft);
+	color: var(--frpc-accent) !important;
+	font-weight: 700;
+	text-decoration: none;
+	transition: all 0.18s ease;
+}
+
+.frpc-notice-cta:hover {
+	background: var(--frpc-btn-bg);
+	border-color: var(--frpc-btn-border);
+	color: #ffffff !important;
 	text-decoration: none;
 }
 
-.frpc-notice a:hover {
-	text-decoration: underline;
+/* Collapsible Card */
+.frpc-card-head-toggle {
+	cursor: pointer;
+	user-select: none;
+	transition: opacity 0.15s ease;
+}
+
+.frpc-card-head-toggle:hover {
+	opacity: 0.92;
+}
+
+.frpc-card.is-collapsed .frpc-card-head-toggle {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+.frpc-collapse-indicator {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	color: var(--frpc-muted);
+	white-space: nowrap;
+}
+
+.frpc-chevron {
+	width: 14px;
+	height: 14px;
+	color: var(--frpc-accent);
+	transition: transform 0.2s ease;
+	flex-shrink: 0;
+}
+
+.frpc-card:not(.is-collapsed) .frpc-chevron {
+	transform: rotate(90deg);
 }
 
 /* ==================== Cards (Native Theme Signatures) ==================== */
@@ -479,7 +569,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 14px;
+	gap: 12px;
 	flex-wrap: wrap;
 }
 
@@ -490,9 +580,29 @@
 	min-width: 0;
 }
 
+.frpc-status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 4px 10px;
+	border-radius: var(--frpc-radius-sm);
+	background: var(--frpc-surface-alt);
+	border: 1px solid var(--frpc-border);
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--frpc-muted);
+	white-space: nowrap;
+}
+
+.frpc-status-pill.is-running {
+	background: var(--frpc-ok-soft);
+	border-color: rgba(34, 197, 94, 0.45);
+	color: var(--frpc-ok);
+}
+
 .frpc-dot {
-	width: 11px;
-	height: 11px;
+	width: 8px;
+	height: 8px;
 	border-radius: 50%;
 	background: #64748b !important;
 	flex-shrink: 0;
@@ -501,28 +611,60 @@
 
 .frpc-dot.running {
 	background: var(--frpc-ok) !important;
-	box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.24);
-}
-
-.frpc-status-text-wrap {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24);
 }
 
 .frpc-status-line {
-	font-size: 14px;
-	font-weight: 600;
-	color: var(--frpc-text);
+	font-size: 12.5px;
+	font-weight: 500;
+	color: var(--frpc-muted);
 }
 
-.frpc-status-meta {
-	font-size: 12px;
-	color: var(--frpc-muted);
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
+.frpc-kpi-grid {
+	display: grid;
+	grid-template-columns: 0.72fr 0.96fr 0.82fr 1.05fr 1.45fr;
 	gap: 8px;
+	margin-top: 12px;
+}
+
+.frpc-kpi-item {
+	background: var(--frpc-surface-alt);
+	border: 1px solid var(--frpc-border);
+	border-radius: var(--frpc-radius-sm);
+	padding: 8px 8px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 3px;
+}
+
+.frpc-kpi-label {
+	font-size: 11px;
+	color: var(--frpc-muted);
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.frpc-kpi-value {
+	width: 100%;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--frpc-text);
+	line-height: 1.35;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.frpc-kpi-value.is-accent {
+	color: var(--frpc-accent);
+}
+
+.frpc-kpi-value.is-muted {
+	color: var(--frpc-muted);
+	font-weight: 500;
 }
 
 .frpc-master-switch {
@@ -689,10 +831,24 @@
 }
 
 .frpc-btn-back {
-	height: 32px;
-	padding: 0 16px;
-	font-size: 12.5px;
+	height: 40px;
+	padding: 0 18px;
+	font-size: 13px;
 	font-weight: 500;
+	gap: 7px;
+	border-color: var(--frpc-accent-border);
+}
+
+.frpc-back-icon {
+	width: 16px;
+	height: 16px;
+	color: var(--frpc-accent);
+	flex-shrink: 0;
+	transition: transform 0.18s ease;
+}
+
+.frpc-btn-back:hover .frpc-back-icon {
+	transform: translateX(-2px);
 }
 
 .frpc-btn-sm {
@@ -704,6 +860,161 @@
 	border-color: rgba(239, 68, 68, 0.5);
 	background: var(--frpc-err-soft);
 	color: var(--frpc-err) !important;
+}
+
+/* ==================== Top-Level Profile Workspace ==================== */
+.frpc-profiles-card {
+	padding: 12px 14px;
+}
+
+.frpc-profile-strip {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 8px;
+}
+
+.frpc-prof-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 9px 10px;
+	border-radius: var(--frpc-radius-sm);
+	border: 1px solid var(--frpc-border);
+	background: var(--frpc-surface-alt);
+	cursor: pointer;
+	transition: all 0.18s ease;
+	min-width: 0;
+}
+
+.frpc-prof-item:hover {
+	border-color: var(--frpc-accent-border);
+}
+
+.frpc-prof-item.is-selected {
+	background: var(--frpc-accent-soft);
+	border-color: var(--frpc-accent);
+	box-shadow: inset 0 0 0 1px var(--frpc-accent-border);
+}
+
+#app[skin="ROG"] .frpc-prof-item.is-selected {
+	background: linear-gradient(90deg, rgba(10, 94, 219, 0.18) 0%, rgba(219, 10, 44, 0.20) 100%);
+	border: 1px solid transparent;
+	border-image: linear-gradient(88.88deg, #0a5edb 20%, #db0a2c 86%) 1;
+	box-shadow: none;
+}
+
+#app[skin="TUF"] .frpc-prof-item.is-selected {
+	background: #1c1c1d;
+	border-color: #ff9e1b;
+	box-shadow: inset 3px 0 0 0 #ff9e1b;
+}
+
+#app[skin="TS"] .frpc-prof-item.is-selected,
+#app[skin="TX"] .frpc-prof-item.is-selected {
+	background: linear-gradient(180deg, rgba(138, 175, 172, 0.20) 0%, rgba(75, 99, 140, 0.22) 100%);
+	border-color: #2ed9c3;
+	box-shadow: inset 3px 0 0 0 #27eed5;
+}
+
+.frpc-prof-item.is-off {
+	opacity: 0.72;
+}
+
+.frpc-prof-item.is-off.is-selected {
+	opacity: 1;
+}
+
+.frpc-prof-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.frpc-prof-name-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	flex: 1;
+}
+
+.frpc-prof-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #64748b !important;
+	flex-shrink: 0;
+}
+
+.frpc-prof-dot.is-on {
+	background: var(--frpc-ok) !important;
+}
+
+.frpc-prof-name {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--frpc-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.frpc-prof-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--frpc-muted);
+}
+
+.frpc-prof-meta-text {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.frpc-prof-editor-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px dashed var(--frpc-border);
+}
+
+.frpc-prof-editor-info {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	font-size: 12.5px;
+}
+
+.frpc-prof-editor-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.frpc-viewer-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.frpc-viewer-select {
+	width: auto;
+	min-width: 180px;
+	height: 28px;
+	font-size: 12px;
 }
 
 /* ==================== Segmented Mode Tabs ==================== */
@@ -1102,6 +1413,24 @@
 	box-shadow: 0 0 0 2px var(--frpc-accent-soft);
 }
 
+.frpc-convert-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px dashed var(--frpc-border);
+}
+
+.frpc-convert-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
 /* ==================== Footer Action Bar ==================== */
 .frpc-footer-bar {
 	display: flex;
@@ -1256,6 +1585,12 @@
 <script type="text/javascript">
 var db_frpc = {};
 var frpc_status_data = {};
+var profiles_list = [];
+var cur_profile_id = "default";
+var cur_profile_name = "默认配置";
+var cur_profile_enabled = true;
+var cur_profile_fields = {};
+var profile_dirty = false;
 var node_max = 0;
 var editing_node_id = null;
 var active_tab = "simple";
@@ -1266,6 +1601,7 @@ var submit_countdown_timer = null;
 var submit_countdown = -1;
 var current_viewer_mode = "";
 var current_viewer_filename = "frpc.txt";
+var custom_convert_backup = null;
 var toast_timer = null;
 
 var ROUTER_HTTPS_PORT = '<% nvram_get("https_lanport"); %>' || "8443";
@@ -1385,12 +1721,17 @@ function initial() {
 	show_menu(menu_hook);
 	setTimeout(applyThemeContrast, 60);
 
-	get_dbus_data(true);
+	get_dbus_data(false);
+	loadProfilesList(null, true);
 	get_status();
 
-	$("#frpc_common_log_file").on("change", update_log_rows);
+	$("#frpc_common_log_file").on("change", function() {
+		update_log_rows();
+		markProfileDirty(true);
+	});
 	$("#frpc_customize_conf").on("change", function() {
 		update_mode_indicators();
+		markProfileDirty(true);
 		if (E("frpc_customize_conf").checked) {
 			switch_tab("custom");
 		}
@@ -1398,6 +1739,12 @@ function initial() {
 	$("#frpc_config").on("input", function() {
 		update_custom_format_badge();
 		autosize_frpc_config();
+		markProfileDirty(true);
+	});
+	$("#panel_simple input, #panel_simple select").on("input change", function() {
+		if (this.id && this.id.indexOf("frpc_common_") === 0) {
+			markProfileDirty(true);
+		}
 	});
 	$("#frpc_config").on("keydown", function(e) {
 		if (e.key === "Tab") {
@@ -1410,6 +1757,78 @@ function initial() {
 	});
 
 	proto_onchange();
+	initAdvCollapse();
+	if (window.addEventListener) {
+		window.addEventListener("resize", recenterVisibleModals);
+	}
+}
+
+function setAdvExpanded(expanded, persist) {
+	var card = E("frpc_adv_card");
+	var body = E("frpc_adv_body");
+	var label = E("frpc_adv_toggle_text");
+	if (!card || !body) return;
+	if (expanded) {
+		card.classList.remove("is-collapsed");
+		body.classList.remove("frpc-hidden");
+		if (label) label.textContent = "收起";
+	} else {
+		card.classList.add("is-collapsed");
+		body.classList.add("frpc-hidden");
+		if (label) label.textContent = "展开";
+	}
+	if (persist) {
+		try {
+			window.localStorage.setItem("frpc_adv_expanded", expanded ? "1" : "0");
+		} catch (e) {}
+	}
+}
+
+function initAdvCollapse() {
+	var saved = "0";
+	try {
+		saved = window.localStorage.getItem("frpc_adv_expanded") || "0";
+	} catch (e) {}
+	setAdvExpanded(saved === "1", false);
+}
+
+function toggleAdvCard() {
+	var card = E("frpc_adv_card");
+	if (!card) return;
+	var isCollapsed = card.classList.contains("is-collapsed");
+	setAdvExpanded(isCollapsed, true);
+}
+
+function centerModalToMain(modalId) {
+	try {
+		var mask = E(modalId);
+		if (!mask) return;
+		var box = mask.querySelector(".frpc-modal");
+		var ft = E("FormTitle");
+		if (!box || !ft) return;
+		var rect = ft.getBoundingClientRect();
+		var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+		if (rect.width > 0 && vw > 960) {
+			var targetCenter = rect.left + rect.width / 2;
+			var shift = Math.round(targetCenter - vw / 2);
+			var maxShift = Math.max(0, Math.floor((vw - box.offsetWidth) / 2) - 16);
+			if (shift > maxShift) shift = maxShift;
+			if (shift < -maxShift) shift = -maxShift;
+			box.style.transform = "translateX(" + shift + "px)";
+		} else {
+			box.style.transform = "";
+		}
+	} catch (e) {}
+}
+
+function recenterVisibleModals() {
+	var ids = ["frpc_submit_modal", "frpc_viewer_modal"];
+	for (var i = 0; i < ids.length; i++) {
+		var m = E(ids[i]);
+		if (m && !m.classList.contains("frpc-hidden")) {
+			centerModalToMain(ids[i]);
+		}
+	}
 }
 
 function get_dbus_data(initTab) {
@@ -1421,19 +1840,525 @@ function get_dbus_data(initTab) {
 		async: false,
 		success: function(data) {
 			db_frpc = (data && data.result && data.result[0]) ? data.result[0] : {};
-			conf2obj();
-			if (initTab) {
-				var isCustom = (db_frpc["frpc_customize_conf"] == "1");
-				switch_tab(isCustom ? "custom" : "simple");
+			// Global settings stored in dbus
+			if (E("frpc_enable")) E("frpc_enable").checked = (db_frpc["frpc_enable"] == "1");
+			if (E("frpc_common_cron_time")) E("frpc_common_cron_time").value = db_frpc["frpc_common_cron_time"] || "30";
+			if (E("frpc_common_cron_hour_min")) E("frpc_common_cron_hour_min").value = db_frpc["frpc_common_cron_hour_min"] || "min";
+			if (db_frpc["frpc_version"] && E("frpc_plugin_ver_badge")) {
+				E("frpc_plugin_ver_badge").textContent = "插件 v" + db_frpc["frpc_version"];
+			}
+			if (db_frpc["frpc_client_version"] && E("frpc_bin_ver_badge")) {
+				E("frpc_bin_ver_badge").textContent = "核心 " + db_frpc["frpc_client_version"];
 			}
 		}
 	});
 }
 
-function conf2obj() {
+function decodeB64Safe(s, fallback) {
+	if (!s) return fallback || "";
+	try {
+		return Base64.decode(s) || fallback || "";
+	} catch (e) {
+		return fallback || "";
+	}
+}
+
+function markProfileDirty(dirty) {
+	profile_dirty = !!dirty;
+	var el = E("frpc_prof_dirty_badge");
+	if (el) el.classList.toggle("frpc-hidden", !profile_dirty);
+}
+
+function loadProfilesList(selectId, initTab) {
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [5],
+		"fields": ""
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function() {
+			$.ajax({
+				type: "GET",
+				url: "/_temp/frpc_profiles.json?_=" + Date.now(),
+				cache: false,
+				dataType: "json",
+				success: function(list) {
+					profiles_list = Array.isArray(list) ? list : [];
+					if (profiles_list.length === 0) {
+						// Fallback to dbus if profile index somehow empty
+						cur_profile_id = "default";
+						cur_profile_name = "默认配置";
+						cur_profile_enabled = true;
+						cur_profile_fields = $.extend({}, db_frpc);
+						hydrateProfileEditor(initTab);
+						renderProfilesStrip();
+						return;
+					}
+					var target = selectId || cur_profile_id;
+					var exists = false;
+					for (var i = 0; i < profiles_list.length; i++) {
+						if (profiles_list[i].id === target) { exists = true; break; }
+					}
+					if (!exists) target = profiles_list[0].id;
+					renderProfilesStrip();
+					loadProfileDetail(target, initTab);
+				},
+				error: function() {
+					cur_profile_fields = $.extend({}, db_frpc);
+					hydrateProfileEditor(initTab);
+				}
+			});
+		}
+	});
+}
+
+function renderProfilesStrip() {
+	var strip = E("frpc_profile_strip");
+	var sumBadge = E("frpc_profiles_summary_badge");
+	var multiBadge = E("frpc_multi_mode_badge");
+	if (!strip) return;
+
+	var enabledCnt = 0;
+	for (var i = 0; i < profiles_list.length; i++) {
+		if (profiles_list[i].enabled) enabledCnt++;
+	}
+	if (sumBadge) {
+		sumBadge.textContent = profiles_list.length + " 份配置 · 已启用 " + enabledCnt + " 份";
+	}
+	if (multiBadge) {
+		multiBadge.classList.toggle("frpc-hidden", enabledCnt < 2);
+	}
+
+	var html = "";
+	for (var j = 0; j < profiles_list.length; j++) {
+		var p = profiles_list[j];
+		var pname = decodeB64Safe(p.name_b64, p.id);
+		var isSel = (p.id === cur_profile_id);
+		var metaStr = (p.mode === "custom")
+			? ("自定义 · " + (p.format || "TOML"))
+			: ("简单 · " + (p.rules || 0) + " 条规则");
+		html += '<div class="frpc-prof-item ' + (isSel ? 'is-selected ' : '') + (p.enabled ? '' : 'is-off') + '" onclick="selectProfile(\'' + escHtml(p.id) + '\')">';
+		html += '<div class="frpc-prof-top">';
+		html += '<div class="frpc-prof-name-wrap">';
+		html += '<span class="frpc-prof-dot ' + (p.enabled ? 'is-on' : '') + '"></span>';
+		html += '<span class="frpc-prof-name" title="' + escHtml(pname) + '">' + escHtml(pname) + '</span>';
+		html += '</div>';
+		html += '<label class="frpc-switch frpc-switch-sm" title="开关：是否让此配置参与启动运行" onclick="event.stopPropagation();">'
+			+ '<input type="checkbox" ' + (p.enabled ? 'checked="checked"' : '') + ' onchange="toggleProfileEnabled(\'' + escHtml(p.id) + '\', this.checked)" />'
+			+ '<span class="frpc-slider"></span></label>';
+		html += '</div>';
+		html += '<div class="frpc-prof-meta">';
+		html += '<span class="frpc-prof-meta-text">' + escHtml(metaStr) + '</span>';
+		if (isSel) {
+			html += '<span style="color:var(--frpc-accent);font-weight:600;white-space:nowrap;">编辑中</span>';
+		}
+		html += '</div>';
+		html += '</div>';
+	}
+	strip.innerHTML = html;
+	updateCurrentProfileBar();
+}
+
+function updateCurrentProfileBar() {
+	if (E("frpc_cur_prof_name")) E("frpc_cur_prof_name").textContent = cur_profile_name;
+	var stBadge = E("frpc_cur_prof_state_badge");
+	if (stBadge) {
+		stBadge.className = "frpc-badge " + (cur_profile_enabled ? "frpc-badge-ok" : "frpc-badge-neutral");
+		stBadge.textContent = cur_profile_enabled ? "已参与运行" : "未启用（仅保存）";
+	}
+	var delBtn = E("frpc_prof_del_btn");
+	if (delBtn) {
+		delBtn.disabled = (profiles_list.length <= 1);
+		delBtn.style.opacity = (profiles_list.length <= 1) ? "0.45" : "1";
+	}
+}
+
+function loadProfileDetail(id, initTab) {
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [7, id],
+		"fields": ""
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(resp) {
+			if (!resp || resp.result !== "ok") return;
+			$.ajax({
+				type: "GET",
+				url: "/_temp/frpc_profile_detail.json?_=" + Date.now(),
+				cache: false,
+				dataType: "json",
+				success: function(detail) {
+					cur_profile_id = detail.id || id;
+					cur_profile_name = decodeB64Safe(detail.name_b64, cur_profile_id);
+					cur_profile_enabled = (detail.enabled !== false);
+					cur_profile_fields = detail.fields || {};
+					custom_convert_backup = null;
+					if (E("frpc_undo_convert_btn")) E("frpc_undo_convert_btn").classList.add("frpc-hidden");
+					cancelEditRule(true);
+					hydrateProfileEditor(initTab !== false);
+					markProfileDirty(false);
+					renderProfilesStrip();
+				}
+			});
+		}
+	});
+}
+
+function selectProfile(id) {
+	if (id === cur_profile_id) return;
+	if (profile_dirty) {
+		if (confirm("当前配置「" + cur_profile_name + "」有未保存的修改。\n点击「确定」自动保存后切换；点击「取消」留在当前配置。")) {
+			saveProfileOnly(function(ok) {
+				if (ok) loadProfileDetail(id, true);
+			}, true);
+		}
+		return;
+	}
+	loadProfileDetail(id, true);
+}
+
+function collectCurrentEditorIntoFields() {
+	var f = $.extend({}, cur_profile_fields);
+	for (var i = 0; i < PARAMS_INPUT.length; i++) {
+		var key = PARAMS_INPUT[i];
+		if (key === "frpc_common_cron_time" || key === "frpc_common_cron_hour_min") continue;
+		var el = E(key);
+		if (el) f[key] = trim(el.value);
+	}
+	f["frpc_customize_conf"] = (E("frpc_customize_conf") && E("frpc_customize_conf").checked) ? "1" : "0";
+	var rawConf = E("frpc_config") ? E("frpc_config").value : "";
+	f["frpc_config"] = rawConf.trim() ? Base64.encode(rawConf) : "";
+	return f;
+}
+
+function serializeProfileBlob(name, enabled, fields) {
+	var lines = [
+		"#META_NAME=" + Base64.encode(name || "未命名配置"),
+		"#META_ENABLED=" + (enabled ? "1" : "0")
+	];
+	for (var k in fields) {
+		if (!fields.hasOwnProperty(k)) continue;
+		if (k === "frpc_common_cron_time" || k === "frpc_common_cron_hour_min") continue;
+		var v = fields[k];
+		if (v === null || typeof v === "undefined" || v === "") continue;
+		lines.push(k + "=" + String(v).replace(/[\r\n]/g, ""));
+	}
+	return Base64.encode(lines.join("\n") + "\n");
+}
+
+function saveProfileOnly(cb, silent) {
+	var fields = collectCurrentEditorIntoFields();
+	cur_profile_fields = fields;
+	var blob = serializeProfileBlob(cur_profile_name, cur_profile_enabled, fields);
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [6, cur_profile_id],
+		"fields": { "frpc_profile_blob": blob }
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(resp) {
+			var ok = (resp && resp.result === "ok");
+			if (ok) {
+				markProfileDirty(false);
+				refreshProfilesIndexOnly();
+				if (!silent) showToast("已保存配置「" + cur_profile_name + "」（未重启运行中的 frpc）");
+			} else if (!silent) {
+				alert("保存配置失败，请重试！");
+			}
+			if (cb) cb(ok);
+		},
+		error: function() {
+			if (!silent) alert("保存请求失败，请重试！");
+			if (cb) cb(false);
+		}
+	});
+}
+
+function refreshProfilesIndexOnly() {
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [5],
+		"fields": ""
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function() {
+			$.ajax({
+				type: "GET",
+				url: "/_temp/frpc_profiles.json?_=" + Date.now(),
+				cache: false,
+				dataType: "json",
+				success: function(list) {
+					if (Array.isArray(list)) {
+						profiles_list = list;
+						renderProfilesStrip();
+					}
+				}
+			});
+		}
+	});
+}
+
+function toggleProfileEnabled(id, checked) {
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [8, id, checked ? "1" : "0"],
+		"fields": ""
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(resp) {
+			if (resp && resp.result === "ok") {
+				if (id === cur_profile_id) cur_profile_enabled = checked;
+				for (var i = 0; i < profiles_list.length; i++) {
+					if (profiles_list[i].id === id) {
+						profiles_list[i].enabled = checked;
+						break;
+					}
+				}
+				renderProfilesStrip();
+				showToast((checked ? "已启用" : "已停用") + "该配置，点击「保存并应用」生效");
+			}
+		}
+	});
+}
+
+function createNewProfile() {
+	if (profiles_list.length >= 20) {
+		alert("最多支持保存 20 份配置，请先删除不需要的旧配置。");
+		return;
+	}
+	var defName = "配置 " + (profiles_list.length + 1);
+	var name = prompt("请输入新配置名称（例如：服务器B-游戏低延迟）：", defName);
+	if (name === null) return;
+	name = trim(name);
+	if (!name) { alert("配置名称不能为空！"); return; }
+
+	var newId = "p_" + Date.now().toString(36);
+	var emptyFields = {
+		frpc_common_protocol: "tcp",
+		frpc_common_tcp_mux: "true",
+		frpc_common_log_file: "/dev/null",
+		frpc_common_log_level: "info",
+		frpc_common_log_max_days: "3",
+		frpc_customize_conf: "0"
+	};
+	var blob = serializeProfileBlob(name, false, emptyFields);
+	var doCreate = function() {
+		var postData = {
+			"id": parseInt(Math.random() * 100000000, 10),
+			"method": "frpc_config.sh",
+			"params": [6, newId],
+			"fields": { "frpc_profile_blob": blob }
+		};
+		$.ajax({
+			type: "POST",
+			url: "/_api/",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(postData),
+			success: function(resp) {
+				if (resp && resp.result === "ok") {
+					loadProfilesList(newId, true);
+					showToast("已新建配置「" + name + "」（默认未启用，填写完毕后可开启并应用）");
+				} else {
+					alert("创建配置失败！");
+				}
+			}
+		});
+	};
+	if (profile_dirty) {
+		saveProfileOnly(function() { doCreate(); }, true);
+	} else {
+		doCreate();
+	}
+}
+
+function cloneCurrentProfile() {
+	if (profiles_list.length >= 20) {
+		alert("最多支持保存 20 份配置，请先删除不需要的旧配置。");
+		return;
+	}
+	var name = prompt("请输入复制后的配置名称：", cur_profile_name + " 副本");
+	if (name === null) return;
+	name = trim(name);
+	if (!name) { alert("配置名称不能为空！"); return; }
+
+	var fields = collectCurrentEditorIntoFields();
+	var newId = "p_" + Date.now().toString(36);
+	var blob = serializeProfileBlob(name, false, fields);
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [6, newId],
+		"fields": { "frpc_profile_blob": blob }
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(resp) {
+			if (resp && resp.result === "ok") {
+				loadProfilesList(newId, true);
+				showToast("已复制为「" + name + "」（默认未启用，可放心修改测试）");
+			}
+		}
+	});
+}
+
+function renameCurrentProfile() {
+	var name = prompt("请输入新的配置名称：", cur_profile_name);
+	if (name === null) return;
+	name = trim(name);
+	if (!name || name === cur_profile_name) return;
+	cur_profile_name = name;
+	saveProfileOnly(function(ok) {
+		if (ok) showToast("已重命名为「" + name + "」");
+	}, true);
+}
+
+function deleteCurrentProfile() {
+	if (profiles_list.length <= 1) {
+		alert("至少需要保留 1 份配置！");
+		return;
+	}
+	if (!confirm("确定要删除配置「" + cur_profile_name + "」吗？删除后无法恢复。")) return;
+	var delId = cur_profile_id;
+	var postData = {
+		"id": parseInt(Math.random() * 100000000, 10),
+		"method": "frpc_config.sh",
+		"params": [9, delId],
+		"fields": ""
+	};
+	$.ajax({
+		type: "POST",
+		url: "/_api/",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(postData),
+		success: function(resp) {
+			if (resp && resp.result === "ok") {
+				markProfileDirty(false);
+				loadProfilesList(null, true);
+				showToast("已删除配置，如该配置曾处于运行中请点击「保存并应用」同步");
+			} else if (resp && resp.result === "last_one") {
+				alert("至少需要保留 1 份配置！");
+			} else {
+				alert("删除配置失败！");
+			}
+		}
+	});
+}
+
+function exportCurrentProfile() {
+	try {
+		var fields = collectCurrentEditorIntoFields();
+		var payload = {
+			schema: "koolcenter-frpc-profile-v1",
+			name: cur_profile_name,
+			enabled: cur_profile_enabled,
+			exported_at: new Date().toISOString(),
+			fields: fields
+		};
+		var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+		var url = URL.createObjectURL(blob);
+		var a = document.createElement("a");
+		a.href = url;
+		a.download = "frpc_profile_" + cur_profile_name.replace(/[^\w\u4e00-\u9fa5-]+/g, "_") + ".json";
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+		showToast("已导出配置「" + cur_profile_name + "」");
+	} catch (e) {}
+}
+
+function triggerImportProfile() {
+	var inp = E("frpc_import_file");
+	if (inp) {
+		inp.value = "";
+		inp.click();
+	}
+}
+
+function handleImportProfileFile(input) {
+	if (!input || !input.files || !input.files[0]) return;
+	if (profiles_list.length >= 20) {
+		alert("最多支持保存 20 份配置，请先删除不需要的旧配置。");
+		return;
+	}
+	var file = input.files[0];
+	var reader = new FileReader();
+	reader.onload = function(ev) {
+		try {
+			var parsed = JSON.parse(ev.target.result);
+			if (!parsed || !parsed.fields || typeof parsed.fields !== "object") {
+				alert("无效的配置备份文件！");
+				return;
+			}
+			var name = trim(parsed.name || file.name.replace(/\.json$/i, "")) || "导入配置";
+			var newId = "p_" + Date.now().toString(36);
+			var blob = serializeProfileBlob(name, false, parsed.fields);
+			var postData = {
+				"id": parseInt(Math.random() * 100000000, 10),
+				"method": "frpc_config.sh",
+				"params": [6, newId],
+				"fields": { "frpc_profile_blob": blob }
+			};
+			$.ajax({
+				type: "POST",
+				url: "/_api/",
+				cache: false,
+				dataType: "json",
+				data: JSON.stringify(postData),
+				success: function(resp) {
+					if (resp && resp.result === "ok") {
+						loadProfilesList(newId, true);
+						showToast("已导入配置「" + name + "」（默认未启用）");
+					} else {
+						alert("导入保存失败！");
+					}
+				}
+			});
+		} catch (e) {
+			alert("解析备份 JSON 失败：" + e.message);
+		}
+	};
+	reader.readAsText(file, "utf-8");
+}
+
+function hydrateProfileEditor(switchModeTab) {
 	var defaults = {
-		frpc_common_cron_time: "30",
-		frpc_common_cron_hour_min: "min",
 		frpc_common_protocol: "tcp",
 		frpc_common_tcp_mux: "true",
 		frpc_common_wire_protocol: "",
@@ -1445,10 +2370,11 @@ function conf2obj() {
 
 	for (var i = 0; i < PARAMS_INPUT.length; i++) {
 		var key = PARAMS_INPUT[i];
+		if (key === "frpc_common_cron_time" || key === "frpc_common_cron_hour_min") continue;
 		var el = E(key);
 		if (!el) continue;
-		if (typeof db_frpc[key] !== "undefined" && db_frpc[key] !== "") {
-			el.value = db_frpc[key];
+		if (typeof cur_profile_fields[key] !== "undefined" && cur_profile_fields[key] !== "") {
+			el.value = cur_profile_fields[key];
 		} else if (typeof defaults[key] !== "undefined") {
 			el.value = defaults[key];
 		} else {
@@ -1456,40 +2382,27 @@ function conf2obj() {
 		}
 	}
 
-	for (var j = 0; j < PARAMS_CHECK.length; j++) {
-		var ckey = PARAMS_CHECK[j];
-		var cel = E(ckey);
-		if (!cel) continue;
-		cel.checked = (db_frpc[ckey] == "1");
+	if (E("frpc_customize_conf")) {
+		E("frpc_customize_conf").checked = (cur_profile_fields["frpc_customize_conf"] == "1");
 	}
 
-	for (var k = 0; k < PARAMS_BASE64.length; k++) {
-		var bkey = PARAMS_BASE64[k];
-		var bel = E(bkey);
-		if (!bel) continue;
-		if (db_frpc[bkey]) {
-			try {
-				bel.value = Base64.decode(db_frpc[bkey]);
-			} catch (e) {
-				bel.value = "";
-			}
+	if (E("frpc_config")) {
+		if (cur_profile_fields["frpc_config"]) {
+			E("frpc_config").value = decodeB64Safe(cur_profile_fields["frpc_config"], "");
 		} else {
-			bel.value = "";
+			E("frpc_config").value = "";
 		}
 	}
 
-	if (db_frpc["frpc_version"]) {
-		E("frpc_plugin_ver_badge").textContent = "插件 v" + db_frpc["frpc_version"];
-	}
-	if (db_frpc["frpc_client_version"]) {
-		E("frpc_bin_ver_badge").textContent = "核心 " + db_frpc["frpc_client_version"];
-	}
-
+	node_max = 0;
 	render_rules_table();
 	update_log_rows();
 	update_mode_indicators();
 	update_custom_format_badge();
 	autosize_frpc_config();
+	if (switchModeTab) {
+		switch_tab(cur_profile_fields["frpc_customize_conf"] == "1" ? "custom" : "simple");
+	}
 }
 
 function update_log_rows() {
@@ -1636,10 +2549,30 @@ function fetch_status_json(fallbackText) {
 	});
 }
 
+function formatUptime(sec) {
+	var s = parseInt(sec, 10);
+	if (isNaN(s) || s < 0) return "—";
+	if (s < 60) return s + " 秒";
+	var d = Math.floor(s / 86400);
+	var h = Math.floor((s % 86400) / 3600);
+	var m = Math.floor((s % 3600) / 60);
+	var r = s % 60;
+	if (d > 0) return d + " 天 " + h + " 小时";
+	if (h > 0) return h + " 小时 " + m + " 分";
+	return m + " 分 " + r + " 秒";
+}
+
 function render_status(st, fallbackText) {
 	var dot = E("frpc_status_dot");
+	var pill = E("frpc_status_pill");
+	var pillTxt = E("frpc_status_pill_text");
 	var line = E("frpc_status_text");
-	var meta = E("frpc_status_meta");
+	var kpiPid = E("frpc_kpi_pid");
+	var kpiUptime = E("frpc_kpi_uptime");
+	var kpiMem = E("frpc_kpi_mem");
+	var kpiMode = E("frpc_kpi_mode");
+	var kpiTargetLabel = E("frpc_kpi_target_label");
+	var kpiTarget = E("frpc_kpi_target");
 	var visitorBtn = E("frpc_visitor_btn");
 
 	if (!st) {
@@ -1656,29 +2589,81 @@ function render_status(st, fallbackText) {
 
 	if (st.running) {
 		dot.classList.add("running");
-		var memStr = "";
-		if (st.mem_kb && st.mem_kb > 0) {
-			memStr = " · 内存 " + (st.mem_kb / 1024).toFixed(1) + " MB";
+		pill.classList.add("is-running");
+		pillTxt.textContent = "运行中";
+		if (st.run_mode === "multi") {
+			line.textContent = "frpc " + (st.bin_version || "") + " 单进程多配置并行（" + (st.profile_count || 2) + " 份）";
+		} else {
+			line.textContent = "frpc " + (st.bin_version || "") + " 进程运行正常";
 		}
-		line.textContent = "运行中 · PID " + st.pid + memStr;
+		kpiPid.textContent = st.pid || "—";
+		kpiPid.className = "frpc-kpi-value is-accent";
+		if (typeof st.uptime_sec !== "undefined" && st.uptime_sec !== null) {
+			var upStr = formatUptime(st.uptime_sec);
+			kpiUptime.textContent = upStr;
+			kpiUptime.title = upStr;
+			kpiUptime.className = "frpc-kpi-value";
+		} else {
+			kpiUptime.textContent = "—";
+			kpiUptime.className = "frpc-kpi-value is-muted";
+		}
+		if (st.mem_kb && st.mem_kb > 0) {
+			kpiMem.textContent = (st.mem_kb / 1024).toFixed(1) + " MB";
+			kpiMem.className = "frpc-kpi-value";
+		} else {
+			kpiMem.textContent = "—";
+			kpiMem.className = "frpc-kpi-value is-muted";
+		}
 	} else {
 		dot.classList.remove("running");
-		line.textContent = "未运行";
+		pill.classList.remove("is-running");
+		pillTxt.textContent = "未运行";
+		line.textContent = "服务尚未启动，开启右侧开关并保存生效";
+		kpiPid.textContent = "—";
+		kpiPid.className = "frpc-kpi-value is-muted";
+		kpiUptime.textContent = "—";
+		kpiUptime.title = "";
+		kpiUptime.className = "frpc-kpi-value is-muted";
+		kpiMem.textContent = "—";
+		kpiMem.className = "frpc-kpi-value is-muted";
 	}
 
-	var modeText = (st.mode === "custom") ? "自定义模式" : "简单模式";
-	var fmtText = st.conf_format ? (" · " + st.conf_format) : "";
-	var parts = [];
-	parts.push('<span class="frpc-badge frpc-badge-neutral">' + escHtml(modeText + fmtText) + '</span>');
-	if (st.mode !== "custom" && st.server_addr) {
-		var srv = st.server_addr + (st.server_port ? (":" + st.server_port) : "");
-		var protoInfo = st.protocol || "tcp";
-		if (st.wire_protocol) protoInfo += " / wire-" + st.wire_protocol;
-		parts.push('<span>服务端：' + escHtml(srv) + ' (' + escHtml(protoInfo) + ')</span>');
-	} else if (st.conf_name) {
-		parts.push('<span>配置文件：/tmp/upload/' + escHtml(st.conf_name) + '</span>');
+	if (st.run_mode === "multi") {
+		var mTxt = "多配置并行 · " + (st.profile_count || 2) + " 份";
+		kpiMode.textContent = mTxt;
+		kpiMode.title = mTxt;
+		kpiTargetLabel.textContent = "并行生效方案";
+		var namesStr = st.profile_names || "/tmp/upload/frpc_conf.d";
+		kpiTarget.textContent = namesStr;
+		kpiTarget.title = namesStr;
+		kpiTarget.className = "frpc-kpi-value";
+	} else {
+		var modeText = (st.mode === "custom") ? "自定义模式" : "简单模式";
+		var fmtText = st.conf_format ? (" · " + st.conf_format) : "";
+		kpiMode.textContent = modeText + fmtText;
+		kpiMode.title = modeText + fmtText;
+
+		if (st.mode !== "custom" && st.server_addr) {
+			var srv = st.server_addr + (st.server_port ? (":" + st.server_port) : "");
+			var protoInfo = st.protocol || "tcp";
+			if (st.wire_protocol) protoInfo += " / " + st.wire_protocol;
+			kpiTargetLabel.textContent = "目标服务端";
+			kpiTarget.textContent = srv + " (" + protoInfo + ")";
+			kpiTarget.title = srv + " (" + protoInfo + ")";
+			kpiTarget.className = "frpc-kpi-value";
+		} else if (st.conf_name) {
+			var pathStr = "/tmp/upload/" + st.conf_name;
+			kpiTargetLabel.textContent = "生效配置文件";
+			kpiTarget.textContent = pathStr;
+			kpiTarget.title = pathStr;
+			kpiTarget.className = "frpc-kpi-value";
+		} else {
+			kpiTargetLabel.textContent = (st.mode === "custom") ? "生效配置文件" : "目标服务端";
+			kpiTarget.textContent = "尚未生成配置";
+			kpiTarget.title = "";
+			kpiTarget.className = "frpc-kpi-value is-muted";
+		}
 	}
-	meta.innerHTML = parts.join("");
 
 	if (visitorBtn) {
 		visitorBtn.classList.toggle("frpc-hidden", !st.has_visitor);
@@ -1688,9 +2673,9 @@ function render_status(st, fallbackText) {
 /* ==================== Proxy Rules CRUD ==================== */
 function getAllConfigs() {
 	var ids = {};
-	for (var field in db_frpc) {
-		if (!db_frpc.hasOwnProperty(field)) continue;
-		if (field.indexOf("frpc_localhost_node_") === 0) {
+	for (var field in cur_profile_fields) {
+		if (!cur_profile_fields.hasOwnProperty(field)) continue;
+		if (field.indexOf("frpc_localhost_node_") === 0 && cur_profile_fields[field]) {
 			var idStr = field.substring("frpc_localhost_node_".length);
 			if (/^\d+$/.test(idStr)) {
 				ids[idStr] = true;
@@ -1705,19 +2690,19 @@ function getAllConfigs() {
 		var valid = true;
 		for (var i = 0; i < NODE_BASE_FIELDS.length; i++) {
 			var k = "frpc_" + NODE_BASE_FIELDS[i] + "_" + id;
-			if (typeof db_frpc[k] === "undefined" || db_frpc[k] === "") {
+			if (typeof cur_profile_fields[k] === "undefined" || cur_profile_fields[k] === "") {
 				if (NODE_BASE_FIELDS[i] === "subname_node" || NODE_BASE_FIELDS[i] === "proto_node" || NODE_BASE_FIELDS[i] === "localhost_node" || NODE_BASE_FIELDS[i] === "localport_node") {
 					valid = false;
 					break;
 				}
 				obj[NODE_BASE_FIELDS[i]] = "";
 			} else {
-				obj[NODE_BASE_FIELDS[i]] = db_frpc[k];
+				obj[NODE_BASE_FIELDS[i]] = cur_profile_fields[k];
 			}
 		}
 		if (!valid) continue;
 		var enKey = "frpc_enable_node_" + id;
-		obj["enable_node"] = (db_frpc[enKey] === "false") ? "false" : "true";
+		obj["enable_node"] = (cur_profile_fields[enKey] === "false") ? "false" : "true";
 
 		var numId = parseInt(id, 10);
 		if (numId > node_max) node_max = numId;
@@ -1879,6 +2864,78 @@ function resetRuleForm() {
 	E("encryption_node").checked = true;
 	E("gzip_node").checked = true;
 	proto_onchange();
+	initAdvCollapse();
+	if (window.addEventListener) {
+		window.addEventListener("resize", recenterVisibleModals);
+	}
+}
+
+function setAdvExpanded(expanded, persist) {
+	var card = E("frpc_adv_card");
+	var body = E("frpc_adv_body");
+	var label = E("frpc_adv_toggle_text");
+	if (!card || !body) return;
+	if (expanded) {
+		card.classList.remove("is-collapsed");
+		body.classList.remove("frpc-hidden");
+		if (label) label.textContent = "收起";
+	} else {
+		card.classList.add("is-collapsed");
+		body.classList.add("frpc-hidden");
+		if (label) label.textContent = "展开";
+	}
+	if (persist) {
+		try {
+			window.localStorage.setItem("frpc_adv_expanded", expanded ? "1" : "0");
+		} catch (e) {}
+	}
+}
+
+function initAdvCollapse() {
+	var saved = "0";
+	try {
+		saved = window.localStorage.getItem("frpc_adv_expanded") || "0";
+	} catch (e) {}
+	setAdvExpanded(saved === "1", false);
+}
+
+function toggleAdvCard() {
+	var card = E("frpc_adv_card");
+	if (!card) return;
+	var isCollapsed = card.classList.contains("is-collapsed");
+	setAdvExpanded(isCollapsed, true);
+}
+
+function centerModalToMain(modalId) {
+	try {
+		var mask = E(modalId);
+		if (!mask) return;
+		var box = mask.querySelector(".frpc-modal");
+		var ft = E("FormTitle");
+		if (!box || !ft) return;
+		var rect = ft.getBoundingClientRect();
+		var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+		if (rect.width > 0 && vw > 960) {
+			var targetCenter = rect.left + rect.width / 2;
+			var shift = Math.round(targetCenter - vw / 2);
+			var maxShift = Math.max(0, Math.floor((vw - box.offsetWidth) / 2) - 16);
+			if (shift > maxShift) shift = maxShift;
+			if (shift < -maxShift) shift = -maxShift;
+			box.style.transform = "translateX(" + shift + "px)";
+		} else {
+			box.style.transform = "";
+		}
+	} catch (e) {}
+}
+
+function recenterVisibleModals() {
+	var ids = ["frpc_submit_modal", "frpc_viewer_modal"];
+	for (var i = 0; i < ids.length; i++) {
+		var m = E(ids[i]);
+		if (m && !m.classList.contains("frpc-hidden")) {
+			centerModalToMain(ids[i]);
+		}
+	}
 }
 
 function cancelEditRule(silent) {
@@ -1971,92 +3028,47 @@ function saveRule() {
 	}
 
 	var targetId = editing_node_id ? editing_node_id : String(node_max + 1);
-	var ns = {};
-	ns["frpc_proto_node_" + targetId] = proto;
-	ns["frpc_subname_node_" + targetId] = subname;
-	ns["frpc_subdomain_node_" + targetId] = subdomain;
-	ns["frpc_localhost_node_" + targetId] = localIp;
-	ns["frpc_localport_node_" + targetId] = localPort;
-	ns["frpc_remoteport_node_" + targetId] = remotePort;
-	ns["frpc_encryption_node_" + targetId] = E("encryption_node").checked ? "true" : "false";
-	ns["frpc_gzip_node_" + targetId] = E("gzip_node").checked ? "true" : "false";
-	ns["frpc_enable_node_" + targetId] = E("enable_node").checked ? "true" : "false";
+	var wasEditing = !!editing_node_id;
+	cur_profile_fields["frpc_proto_node_" + targetId] = proto;
+	cur_profile_fields["frpc_subname_node_" + targetId] = subname;
+	cur_profile_fields["frpc_subdomain_node_" + targetId] = subdomain;
+	cur_profile_fields["frpc_localhost_node_" + targetId] = localIp;
+	cur_profile_fields["frpc_localport_node_" + targetId] = localPort;
+	cur_profile_fields["frpc_remoteport_node_" + targetId] = remotePort;
+	cur_profile_fields["frpc_encryption_node_" + targetId] = E("encryption_node").checked ? "true" : "false";
+	cur_profile_fields["frpc_gzip_node_" + targetId] = E("gzip_node").checked ? "true" : "false";
+	cur_profile_fields["frpc_enable_node_" + targetId] = E("enable_node").checked ? "true" : "false";
 
-	var postData = {
-		"id": parseInt(Math.random() * 100000000, 10),
-		"method": "dummy_script.sh",
-		"params": [],
-		"fields": ns
-	};
-	$.ajax({
-		type: "POST",
-		cache: false,
-		url: "/_api/",
-		data: JSON.stringify(postData),
-		dataType: "json",
-		success: function() {
-			var wasEditing = !!editing_node_id;
-			get_dbus_data(false);
-			cancelEditRule(true);
-			showToast(wasEditing ? "规则已更新，请点击「保存并应用」生效" : "规则已添加，请点击「保存并应用」生效");
-		},
-		error: function() {
-			alert("保存规则失败，请重试！");
+	render_rules_table();
+	cancelEditRule(true);
+	saveProfileOnly(function(ok) {
+		if (ok) {
+			showToast(wasEditing ? "规则已更新到「" + cur_profile_name + "」，点击「保存并应用」生效" : "规则已添加到「" + cur_profile_name + "」，点击「保存并应用」生效");
 		}
-	});
+	}, true);
 }
 
 function toggleRuleEnable(id, checked) {
-	var ns = {};
-	ns["frpc_enable_node_" + id] = checked ? "true" : "false";
-	var postData = {
-		"id": parseInt(Math.random() * 100000000, 10),
-		"method": "dummy_script.sh",
-		"params": [],
-		"fields": ns
-	};
-	$.ajax({
-		type: "POST",
-		cache: false,
-		url: "/_api/",
-		data: JSON.stringify(postData),
-		dataType: "json",
-		success: function() {
-			db_frpc["frpc_enable_node_" + id] = checked ? "true" : "false";
-			render_rules_table();
-			showToast("规则 #" + id + " 已" + (checked ? "启用" : "暂停") + "，请点击「保存并应用」生效");
-		}
-	});
+	cur_profile_fields["frpc_enable_node_" + id] = checked ? "true" : "false";
+	render_rules_table();
+	saveProfileOnly(function(ok) {
+		if (ok) showToast("规则 #" + id + " 已" + (checked ? "启用" : "暂停") + "，点击「保存并应用」生效");
+	}, true);
 }
 
 function delRule(id) {
 	if (!confirm("确定要删除规则 #" + id + " 吗？")) return;
-	var ns = {};
 	for (var i = 0; i < NODE_BASE_FIELDS.length; i++) {
-		ns["frpc_" + NODE_BASE_FIELDS[i] + "_" + id] = "";
+		delete cur_profile_fields["frpc_" + NODE_BASE_FIELDS[i] + "_" + id];
 	}
-	ns["frpc_enable_node_" + id] = "";
-
-	var postData = {
-		"id": parseInt(Math.random() * 100000000, 10),
-		"method": "dummy_script.sh",
-		"params": [],
-		"fields": ns
-	};
-	$.ajax({
-		type: "POST",
-		cache: false,
-		url: "/_api/",
-		data: JSON.stringify(postData),
-		dataType: "json",
-		success: function() {
-			if (editing_node_id === String(id)) {
-				cancelEditRule(true);
-			}
-			get_dbus_data(false);
-			showToast("规则已删除，请点击「保存并应用」生效");
-		}
-	});
+	delete cur_profile_fields["frpc_enable_node_" + id];
+	if (editing_node_id === String(id)) {
+		cancelEditRule(true);
+	}
+	render_rules_table();
+	saveProfileOnly(function(ok) {
+		if (ok) showToast("规则已从「" + cur_profile_name + "」删除，点击「保存并应用」生效");
+	}, true);
 }
 
 /* ==================== Custom Config Helpers ==================== */
@@ -2119,8 +3131,538 @@ function clearCustomEditor() {
 	if (!el.value.trim()) return;
 	if (!confirm("确定清空自定义配置编辑器内容吗？")) return;
 	el.value = "";
+	custom_convert_backup = null;
+	if (E("frpc_undo_convert_btn")) E("frpc_undo_convert_btn").classList.add("frpc-hidden");
 	update_custom_format_badge();
 	autosize_frpc_config();
+}
+
+/* ==================== Client-Side Format Converter (INI / TOML / YAML / JSON) ==================== */
+function frpcSetPath(obj, pathStr, val) {
+	var parts = pathStr.split(".");
+	var cur = obj;
+	for (var i = 0; i < parts.length - 1; i++) {
+		if (!cur[parts[i]] || typeof cur[parts[i]] !== "object" || Array.isArray(cur[parts[i]])) {
+			cur[parts[i]] = {};
+		}
+		cur = cur[parts[i]];
+	}
+	cur[parts[parts.length - 1]] = val;
+}
+
+function frpcCoerceScalar(raw) {
+	var s = String(raw || "").trim();
+	if (s === "") return "";
+	if ((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') || (s.charAt(0) === "'" && s.charAt(s.length - 1) === "'")) {
+		var inner = s.slice(1, -1);
+		if (s.charAt(0) === '"') {
+			return inner.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+		}
+		return inner;
+	}
+	if (s === "true") return true;
+	if (s === "false") return false;
+	if (/^-?\d+$/.test(s)) return parseInt(s, 10);
+	if (/^-?\d+\.\d+$/.test(s)) return parseFloat(s);
+	return s;
+}
+
+function frpcStripComment(line) {
+	var inS = false, inD = false, esc = false;
+	for (var i = 0; i < line.length; i++) {
+		var ch = line.charAt(i);
+		if (esc) { esc = false; continue; }
+		if (ch === "\\" && inD) { esc = true; continue; }
+		if (ch === "'" && !inD) inS = !inS;
+		else if (ch === '"' && !inS) inD = !inD;
+		else if ((ch === "#" || ch === ";") && !inS && !inD) return line.slice(0, i);
+	}
+	return line;
+}
+
+function frpcParseInlineArray(raw) {
+	var inner = raw.trim().slice(1, -1).trim();
+	if (!inner) return [];
+	var res = [], buf = "", inS = false, inD = false, esc = false;
+	for (var i = 0; i < inner.length; i++) {
+		var ch = inner.charAt(i);
+		if (esc) { buf += ch; esc = false; continue; }
+		if (ch === "\\" && inD) { buf += ch; esc = true; continue; }
+		if (ch === "'" && !inD) { inS = !inS; buf += ch; }
+		else if (ch === '"' && !inS) { inD = !inD; buf += ch; }
+		else if (ch === "," && !inS && !inD) { res.push(frpcCoerceScalar(buf)); buf = ""; }
+		else { buf += ch; }
+	}
+	if (buf.trim() !== "") res.push(frpcCoerceScalar(buf));
+	return res;
+}
+
+function frpcParseIniToObj(text) {
+	var lines = text.replace(/\r/g, "").split("\n");
+	var sections = {};
+	var order = [];
+	var curSec = null;
+	for (var i = 0; i < lines.length; i++) {
+		var ln = frpcStripComment(lines[i]).trim();
+		if (!ln) continue;
+		var sm = ln.match(/^\[([^\]]+)\]$/);
+		if (sm) {
+			curSec = sm[1].trim();
+			if (!sections[curSec]) {
+				sections[curSec] = {};
+				order.push(curSec);
+			}
+			continue;
+		}
+		var eq = ln.indexOf("=");
+		if (eq !== -1 && curSec) {
+			var k = ln.slice(0, eq).trim();
+			var v = ln.slice(eq + 1).trim();
+			sections[curSec][k] = v;
+		}
+	}
+
+	var out = {};
+	var unmapped = [];
+	var commonMap = {
+		server_addr: ["serverAddr", "str"],
+		server_port: ["serverPort", "int"],
+		user: ["user", "str"],
+		token: ["auth.token", "str"],
+		protocol: ["transport.protocol", "str"],
+		tcp_mux: ["transport.tcpMux", "bool"],
+		tcp_mux_keepalive_interval: ["transport.tcpMuxKeepaliveInterval", "int"],
+		tls_enable: ["transport.tls.enable", "bool"],
+		tls_cert_file: ["transport.tls.certFile", "str"],
+		tls_key_file: ["transport.tls.keyFile", "str"],
+		tls_trusted_ca_file: ["transport.tls.trustedCaFile", "str"],
+		tls_server_name: ["transport.tls.serverName", "str"],
+		disable_custom_tls_first_byte: ["transport.tls.disableCustomTLSFirstByte", "bool"],
+		pool_count: ["transport.poolCount", "int"],
+		heartbeat_interval: ["transport.heartbeatInterval", "int"],
+		heartbeat_timeout: ["transport.heartbeatTimeout", "int"],
+		dial_server_timeout: ["transport.dialServerTimeout", "int"],
+		dial_server_keepalive: ["transport.dialServerKeepalive", "int"],
+		http_proxy: ["transport.proxyURL", "str"],
+		connect_server_local_ip: ["transport.connectServerLocalIP", "str"],
+		quic_keepalive_period: ["transport.quic.keepalivePeriod", "int"],
+		quic_max_idle_timeout: ["transport.quic.maxIdleTimeout", "int"],
+		quic_max_incoming_streams: ["transport.quic.maxIncomingStreams", "int"],
+		login_fail_exit: ["loginFailExit", "bool"],
+		log_file: ["log.to", "str"],
+		log_level: ["log.level", "str"],
+		log_max_days: ["log.maxDays", "int"],
+		disable_log_color: ["log.disablePrintColor", "bool"],
+		admin_addr: ["webServer.addr", "str"],
+		admin_port: ["webServer.port", "int"],
+		admin_user: ["webServer.user", "str"],
+		admin_pwd: ["webServer.password", "str"],
+		assets_dir: ["webServer.assetsDir", "str"],
+		pprof_enable: ["webServer.pprofEnable", "bool"],
+		dns_server: ["dnsServer", "str"],
+		nat_hole_stun_server: ["natHoleStunServer", "str"],
+		udp_packet_size: ["udpPacketSize", "int"],
+		start: ["start", "csv"]
+	};
+
+	function castVal(v, kind) {
+		var clean = String(v || "").trim();
+		if ((clean.charAt(0) === '"' && clean.charAt(clean.length - 1) === '"') || (clean.charAt(0) === "'" && clean.charAt(clean.length - 1) === "'")) {
+			clean = clean.slice(1, -1);
+		}
+		if (kind === "int") {
+			var n = parseInt(clean, 10);
+			return isNaN(n) ? clean : n;
+		}
+		if (kind === "bool") {
+			return (clean === "true" || clean === "1");
+		}
+		if (kind === "csv") {
+			return clean.split(",").map(function(x) { return x.trim(); }).filter(Boolean);
+		}
+		return clean;
+	}
+
+	if (sections.common) {
+		var cm = sections.common;
+		for (var ck in cm) {
+			if (!cm.hasOwnProperty(ck)) continue;
+			if (ck === "authentication_method") {
+				frpcSetPath(out, "auth.method", castVal(cm[ck], "str"));
+			} else if (ck.indexOf("meta_") === 0) {
+				frpcSetPath(out, "metadatas." + ck.slice(5), castVal(cm[ck], "str"));
+			} else if (commonMap[ck]) {
+				frpcSetPath(out, commonMap[ck][0], castVal(cm[ck], commonMap[ck][1]));
+				if (ck === "token" && !(out.auth && out.auth.method)) {
+					frpcSetPath(out, "auth.method", "token");
+				}
+			} else {
+				unmapped.push("[common] " + ck + " = " + cm[ck]);
+			}
+		}
+	}
+
+	var proxyMap = {
+		type: ["type", "str"],
+		local_ip: ["localIP", "str"],
+		local_port: ["localPort", "int"],
+		remote_port: ["remotePort", "int"],
+		custom_domains: ["customDomains", "csv"],
+		subdomain: ["subdomain", "str"],
+		locations: ["locations", "csv"],
+		http_user: ["httpUser", "str"],
+		http_pwd: ["httpPassword", "str"],
+		host_header_rewrite: ["hostHeaderRewrite", "str"],
+		route_by_http_user: ["routeByHTTPUser", "str"],
+		sk: ["secretKey", "str"],
+		allow_users: ["allowUsers", "csv"],
+		server_name: ["serverName", "str"],
+		server_user: ["serverUser", "str"],
+		bind_addr: ["bindAddr", "str"],
+		bind_port: ["bindPort", "int"],
+		keep_tunnel_open: ["keepTunnelOpen", "bool"],
+		max_retries_an_hour: ["maxRetriesAnHour", "int"],
+		min_retry_interval: ["minRetryInterval", "int"],
+		fallback_to: ["fallbackTo", "str"],
+		fallback_timeout_ms: ["fallbackTimeoutMs", "int"],
+		use_encryption: ["transport.useEncryption", "bool"],
+		use_compression: ["transport.useCompression", "bool"],
+		bandwidth_limit: ["transport.bandwidthLimit", "str"],
+		bandwidth_limit_mode: ["transport.bandwidthLimitMode", "str"],
+		proxy_protocol_version: ["transport.proxyProtocolVersion", "str"],
+		group: ["loadBalancer.group", "str"],
+		group_key: ["loadBalancer.groupKey", "str"],
+		health_check_type: ["healthCheck.type", "str"],
+		health_check_timeout_s: ["healthCheck.timeoutSeconds", "int"],
+		health_check_max_failed: ["healthCheck.maxFailed", "int"],
+		health_check_interval_s: ["healthCheck.intervalSeconds", "int"],
+		health_check_url: ["healthCheck.path", "str"],
+		plugin: ["plugin.type", "str"],
+		plugin_unix_path: ["plugin.unixPath", "str"],
+		plugin_user: ["plugin.httpUser", "str"],
+		plugin_passwd: ["plugin.httpPassword", "str"],
+		plugin_local_addr: ["plugin.localAddr", "str"],
+		plugin_crt_path: ["plugin.crtPath", "str"],
+		plugin_key_path: ["plugin.keyPath", "str"],
+		plugin_host_header_rewrite: ["plugin.hostHeaderRewrite", "str"],
+		plugin_local_path: ["plugin.localPath", "str"],
+		plugin_strip_prefix: ["plugin.stripPrefix", "str"],
+		plugin_http_user: ["plugin.httpUser", "str"],
+		plugin_http_passwd: ["plugin.httpPassword", "str"]
+	};
+
+	var proxies = [];
+	var visitors = [];
+	for (var sIdx = 0; sIdx < order.length; sIdx++) {
+		var secName = order[sIdx];
+		if (secName === "common") continue;
+		var sec = sections[secName];
+		var isVisitor = (sec.role === "visitor");
+		var item = { name: secName };
+		if (!sec.type) item.type = "tcp";
+		for (var pk in sec) {
+			if (!sec.hasOwnProperty(pk) || pk === "role") continue;
+			if (pk.indexOf("meta_") === 0) {
+				frpcSetPath(item, "metadatas." + pk.slice(5), castVal(sec[pk], "str"));
+			} else if (pk.indexOf("header_") === 0) {
+				frpcSetPath(item, "requestHeaders.set." + pk.slice(7), castVal(sec[pk], "str"));
+			} else if (proxyMap[pk]) {
+				frpcSetPath(item, proxyMap[pk][0], castVal(sec[pk], proxyMap[pk][1]));
+			} else {
+				unmapped.push("[" + secName + "] " + pk + " = " + sec[pk]);
+			}
+		}
+		if (isVisitor) visitors.push(item);
+		else proxies.push(item);
+	}
+	if (proxies.length) out.proxies = proxies;
+	if (visitors.length) out.visitors = visitors;
+	return { obj: out, unmapped: unmapped };
+}
+
+function frpcParseTomlToObj(text) {
+	var lines = text.replace(/\r/g, "").split("\n");
+	var root = {};
+	var target = root;
+	for (var i = 0; i < lines.length; i++) {
+		var ln = frpcStripComment(lines[i]).trim();
+		if (!ln) continue;
+		var aom = ln.match(/^\[\[([^\]]+)\]\]$/);
+		if (aom) {
+			var arrKey = aom[1].trim();
+			var parts = arrKey.split(".");
+			var parent = root;
+			for (var p = 0; p < parts.length - 1; p++) {
+				if (!parent[parts[p]]) parent[parts[p]] = {};
+				parent = parent[parts[p]];
+			}
+			var last = parts[parts.length - 1];
+			if (!Array.isArray(parent[last])) parent[last] = [];
+			var entry = {};
+			parent[last].push(entry);
+			target = entry;
+			continue;
+		}
+		var tm = ln.match(/^\[([^\]]+)\]$/);
+		if (tm) {
+			var tParts = tm[1].trim().split(".");
+			var cur = root;
+			for (var t = 0; t < tParts.length; t++) {
+				if (!cur[tParts[t]] || typeof cur[tParts[t]] !== "object") cur[tParts[t]] = {};
+				cur = cur[tParts[t]];
+			}
+			target = cur;
+			continue;
+		}
+		var eq = ln.indexOf("=");
+		if (eq !== -1) {
+			var k = ln.slice(0, eq).trim();
+			var rawV = ln.slice(eq + 1).trim();
+			var val = (rawV.charAt(0) === "[" && rawV.charAt(rawV.length - 1) === "]")
+				? frpcParseInlineArray(rawV)
+				: frpcCoerceScalar(rawV);
+			frpcSetPath(target, k, val);
+		}
+	}
+	return { obj: root, unmapped: [] };
+}
+
+function frpcParseYamlToObj(text) {
+	var rawLines = text.replace(/\r/g, "").split("\n");
+	var lines = [];
+	for (var i = 0; i < rawLines.length; i++) {
+		var cleaned = frpcStripComment(rawLines[i]).replace(/\s+$/, "");
+		if (!cleaned.trim()) continue;
+		var indent = cleaned.match(/^\s*/)[0].length;
+		lines.push({ indent: indent, text: cleaned.trim() });
+	}
+	var pos = 0;
+	function parseBlock(minIndent) {
+		if (pos >= lines.length) return {};
+		if (lines[pos].text.indexOf("- ") === 0 || lines[pos].text === "-") {
+			var arr = [];
+			var arrIndent = lines[pos].indent;
+			while (pos < lines.length && lines[pos].indent === arrIndent && (lines[pos].text.indexOf("- ") === 0 || lines[pos].text === "-")) {
+				var rest = lines[pos].text.slice(1).trim();
+				pos++;
+				if (!rest) {
+					arr.push(parseBlock(arrIndent + 1));
+				} else {
+					var ci = rest.indexOf(":");
+					if (ci !== -1 && rest.charAt(0) !== '"' && rest.charAt(0) !== "'") {
+						var itemObj = {};
+						var ik = rest.slice(0, ci).trim();
+						var iv = rest.slice(ci + 1).trim();
+						if (iv === "") itemObj[ik] = parseBlock(arrIndent + 2);
+						else itemObj[ik] = (iv.charAt(0) === "[" && iv.charAt(iv.length - 1) === "]") ? frpcParseInlineArray(iv) : frpcCoerceScalar(iv);
+						if (pos < lines.length && lines[pos].indent > arrIndent) {
+							var more = parseBlock(lines[pos].indent);
+							if (more && typeof more === "object" && !Array.isArray(more)) {
+								for (var mk in more) if (more.hasOwnProperty(mk)) itemObj[mk] = more[mk];
+							}
+						}
+						arr.push(itemObj);
+					} else {
+						arr.push(frpcCoerceScalar(rest));
+					}
+				}
+			}
+			return arr;
+		}
+		var obj = {};
+		var baseIndent = lines[pos].indent;
+		while (pos < lines.length && lines[pos].indent === baseIndent) {
+			var ln = lines[pos].text;
+			if (ln.indexOf("- ") === 0) break;
+			var colon = ln.indexOf(":");
+			if (colon === -1) { pos++; continue; }
+			var key = ln.slice(0, colon).trim().replace(/^["']|["']$/g, "");
+			var valStr = ln.slice(colon + 1).trim();
+			pos++;
+			if (valStr === "") {
+				if (pos < lines.length && lines[pos].indent > baseIndent) {
+					obj[key] = parseBlock(lines[pos].indent);
+				} else {
+					obj[key] = "";
+				}
+			} else if (valStr.charAt(0) === "[" && valStr.charAt(valStr.length - 1) === "]") {
+				obj[key] = frpcParseInlineArray(valStr);
+			} else {
+				obj[key] = frpcCoerceScalar(valStr);
+			}
+		}
+		return obj;
+	}
+	return { obj: parseBlock(0), unmapped: [] };
+}
+
+function frpcTomlVal(v) {
+	if (typeof v === "boolean" || typeof v === "number") return String(v);
+	if (Array.isArray(v)) {
+		return "[" + v.map(frpcTomlVal).join(", ") + "]";
+	}
+	return '"' + String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+}
+
+function frpcEmitTomlFlat(obj, prefix, outLines) {
+	for (var k in obj) {
+		if (!obj.hasOwnProperty(k)) continue;
+		var v = obj[k];
+		if (v === null || typeof v === "undefined") continue;
+		var fullKey = prefix ? (prefix + "." + k) : k;
+		if (Array.isArray(v)) {
+			if (v.length === 0 || typeof v[0] !== "object") {
+				outLines.push(fullKey + " = " + frpcTomlVal(v));
+			}
+		} else if (typeof v === "object") {
+			frpcEmitTomlFlat(v, fullKey, outLines);
+		} else {
+			outLines.push(fullKey + " = " + frpcTomlVal(v));
+		}
+	}
+}
+
+function frpcSerializeToml(obj, unmapped) {
+	var lines = [];
+	var topScalars = {}, topGroups = {}, arrayTables = {};
+	for (var k in obj) {
+		if (!obj.hasOwnProperty(k)) continue;
+		var v = obj[k];
+		if (Array.isArray(v) && v.length > 0 && typeof v[0] === "object") {
+			arrayTables[k] = v;
+		} else if (v && typeof v === "object" && !Array.isArray(v)) {
+			topGroups[k] = v;
+		} else {
+			topScalars[k] = v;
+		}
+	}
+	frpcEmitTomlFlat(topScalars, "", lines);
+	for (var gk in topGroups) {
+		if (!topGroups.hasOwnProperty(gk)) continue;
+		if (lines.length) lines.push("");
+		frpcEmitTomlFlat(topGroups[gk], gk, lines);
+	}
+	for (var ak in arrayTables) {
+		if (!arrayTables.hasOwnProperty(ak)) continue;
+		var arr = arrayTables[ak];
+		for (var i = 0; i < arr.length; i++) {
+			if (lines.length) lines.push("");
+			lines.push("[[" + ak + "]]");
+			frpcEmitTomlFlat(arr[i], "", lines);
+		}
+	}
+	if (unmapped && unmapped.length) {
+		lines.push("");
+		lines.push("# 以下旧版 INI 字段未能自动映射，请按需手动对照 frpc 文档调整：");
+		for (var u = 0; u < unmapped.length; u++) {
+			lines.push("# " + unmapped[u]);
+		}
+	}
+	return lines.join("\n") + "\n";
+}
+
+function frpcYamlScalar(v) {
+	if (typeof v === "boolean" || typeof v === "number") return String(v);
+	var s = String(v);
+	if (s === "" || /^[\s#]|[\s]$|[:{}[\],&*!|>'"%@`]|^(true|false|null|yes|no|-?\d+(\.\d+)?)$/i.test(s)) {
+		return '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+	}
+	return s;
+}
+
+function frpcSerializeYaml(obj, indent) {
+	var pad = "";
+	for (var p = 0; p < indent; p++) pad += "  ";
+	var lines = [];
+	if (Array.isArray(obj)) {
+		for (var i = 0; i < obj.length; i++) {
+			var item = obj[i];
+			if (item && typeof item === "object" && !Array.isArray(item)) {
+				var sub = frpcSerializeYaml(item, indent + 1).split("\n");
+				if (sub.length && sub[0].trim()) {
+					lines.push(pad + "- " + sub[0].slice((indent + 1) * 2));
+					for (var s = 1; s < sub.length; s++) lines.push(sub[s]);
+				}
+			} else {
+				lines.push(pad + "- " + frpcYamlScalar(item));
+			}
+		}
+		return lines.join("\n");
+	}
+	for (var k in obj) {
+		if (!obj.hasOwnProperty(k)) continue;
+		var v = obj[k];
+		if (v === null || typeof v === "undefined") continue;
+		if (Array.isArray(v)) {
+			if (v.length === 0) {
+				lines.push(pad + k + ": []");
+			} else if (typeof v[0] !== "object") {
+				lines.push(pad + k + ":");
+				for (var j = 0; j < v.length; j++) lines.push(pad + "  - " + frpcYamlScalar(v[j]));
+			} else {
+				lines.push(pad + k + ":");
+				lines.push(frpcSerializeYaml(v, indent + 1));
+			}
+		} else if (typeof v === "object") {
+			lines.push(pad + k + ":");
+			lines.push(frpcSerializeYaml(v, indent + 1));
+		} else {
+			lines.push(pad + k + ": " + frpcYamlScalar(v));
+		}
+	}
+	return lines.join("\n");
+}
+
+function convertCustomConfig(targetFmt) {
+	var el = E("frpc_config");
+	if (!el) return;
+	var raw = (el.value || "").trim();
+	if (!raw) {
+		showToast("编辑器内容为空，无法转换");
+		return;
+	}
+	var srcFmt = detectFormatClient(raw);
+	if (srcFmt === targetFmt) {
+		showToast("当前内容已经是 " + targetFmt + " 格式");
+		return;
+	}
+	try {
+		var parsed;
+		if (srcFmt === "INI") parsed = frpcParseIniToObj(raw);
+		else if (srcFmt === "JSON") parsed = { obj: JSON.parse(raw), unmapped: [] };
+		else if (srcFmt === "YAML") parsed = frpcParseYamlToObj(raw);
+		else parsed = frpcParseTomlToObj(raw);
+
+		if (!parsed || !parsed.obj || Object.keys(parsed.obj).length === 0) {
+			alert("未能解析出有效配置项，请检查源格式是否正确。");
+			return;
+		}
+		var result = "";
+		if (targetFmt === "TOML") result = frpcSerializeToml(parsed.obj, parsed.unmapped);
+		else if (targetFmt === "YAML") result = frpcSerializeYaml(parsed.obj, 0) + "\n";
+		else if (targetFmt === "JSON") result = JSON.stringify(parsed.obj, null, 2) + "\n";
+
+		custom_convert_backup = el.value;
+		el.value = result;
+		if (E("frpc_undo_convert_btn")) E("frpc_undo_convert_btn").classList.remove("frpc-hidden");
+		update_custom_format_badge();
+		autosize_frpc_config();
+		var warn = (parsed.unmapped && parsed.unmapped.length) ? ("（含 " + parsed.unmapped.length + " 项未映射字段已注释保留）") : "";
+		showToast("已将 " + srcFmt + " 转为 " + targetFmt + warn + "，建议点击「仅校验配置」验证");
+	} catch (e) {
+		alert("格式转换失败：" + (e && e.message ? e.message : e));
+	}
+}
+
+function undoCustomConvert() {
+	if (custom_convert_backup === null) return;
+	var el = E("frpc_config");
+	if (el) el.value = custom_convert_backup;
+	custom_convert_backup = null;
+	if (E("frpc_undo_convert_btn")) E("frpc_undo_convert_btn").classList.add("frpc-hidden");
+	update_custom_format_badge();
+	autosize_frpc_config();
+	showToast("已撤销转换，恢复原配置内容");
 }
 
 /* ==================== Submit & Verify ==================== */
@@ -2150,10 +3692,10 @@ function frpc_submit(actionCode) {
 	var isEnable = E("frpc_enable").checked;
 	var isCustom = E("frpc_customize_conf").checked;
 
-	if (isVerifyOnly || isEnable) {
+	if (isVerifyOnly || (isEnable && cur_profile_enabled)) {
 		if (isCustom) {
 			if (!trim(E("frpc_config").value)) {
-				alert("自定义配置内容不能为空！");
+				alert("当前配置「" + cur_profile_name + "」的自定义内容不能为空！");
 				switch_tab("custom");
 				E("frpc_config").focus();
 				return;
@@ -2162,7 +3704,7 @@ function frpc_submit(actionCode) {
 			var addr = trim(E("frpc_common_server_addr").value);
 			var port = trim(E("frpc_common_server_port").value);
 			if (!addr || !port || !/^\d+$/.test(port)) {
-				alert("请填写有效的服务器地址和数字端口！");
+				alert("当前配置「" + cur_profile_name + "」请填写有效的服务器地址和数字端口！");
 				switch_tab("simple");
 				return;
 			}
@@ -2180,13 +3722,23 @@ function frpc_submit(actionCode) {
 		return;
 	}
 
-	var fields = buildSubmitFields();
+	var curFields = collectCurrentEditorIntoFields();
+	cur_profile_fields = curFields;
+	var blob = serializeProfileBlob(cur_profile_name, cur_profile_enabled, curFields);
+
+	var submitFields = {
+		"frpc_enable": isEnable ? "1" : "0",
+		"frpc_common_cron_time": cronVal || "0",
+		"frpc_common_cron_hour_min": E("frpc_common_cron_hour_min") ? E("frpc_common_cron_hour_min").value : "min",
+		"frpc_profile_blob": blob
+	};
+
 	var uid = parseInt(Math.random() * 100000000, 10);
 	var postData = {
 		"id": uid,
 		"method": "frpc_config.sh",
-		"params": [actionCode],
-		"fields": fields
+		"params": [actionCode, cur_profile_id],
+		"fields": submitFields
 	};
 
 	openSubmitModal(isVerifyOnly ? "Frpc 配置校验日志" : "Frpc 应用配置日志", true);
@@ -2199,6 +3751,7 @@ function frpc_submit(actionCode) {
 		data: JSON.stringify(postData),
 		success: function(response) {
 			if (response && response.result == uid) {
+				markProfileDirty(false);
 				pollSubmitLog(isVerifyOnly);
 			} else {
 				setSubmitModalDone(false, "服务端返回异常，请重试。");
@@ -2229,6 +3782,7 @@ function openSubmitModal(title, isRunning) {
 	E("frpc_submit_log_area").value = isRunning ? "正在等待脚本输出...\n" : "";
 	E("frpc_submit_close_btn").textContent = "关闭";
 	E("frpc_submit_modal").classList.remove("frpc-hidden");
+	centerModalToMain("frpc_submit_modal");
 }
 
 function stopSubmitTimers() {
@@ -2248,6 +3802,7 @@ function closeSubmitModal() {
 	stopSubmitTimers();
 	E("frpc_submit_modal").classList.add("frpc-hidden");
 	get_dbus_data(false);
+	refreshProfilesIndexOnly();
 	get_status();
 }
 
@@ -2259,6 +3814,7 @@ function setSubmitModalDone(ok, extraMsg) {
 		E("frpc_submit_log_area").value = extraMsg;
 	}
 	get_dbus_data(false);
+	refreshProfilesIndexOnly();
 	get_status();
 }
 
@@ -2366,6 +3922,25 @@ function fetchActiveConfigText(cb) {
 	tryNext();
 }
 
+function loadConfFileIntoViewer(relPath) {
+	if (!relPath) return;
+	current_viewer_filename = relPath.split("/").pop().replace(/^\./, "");
+	E("frpc_viewer_note").textContent = "文件路径：/tmp/upload/" + relPath + "（只读预览，可复制或下载到本地）";
+	E("frpc_viewer_area").value = "正在读取...";
+	$.ajax({
+		url: "/_temp/" + relPath,
+		type: "GET",
+		cache: false,
+		dataType: "text",
+		success: function(res) {
+			E("frpc_viewer_area").value = res || "文件内容为空。";
+		},
+		error: function() {
+			E("frpc_viewer_area").value = "读取文件失败：/tmp/upload/" + relPath;
+		}
+	});
+}
+
 function openConfModal() {
 	current_viewer_mode = "conf";
 	E("frpc_viewer_title").textContent = "当前生效配置";
@@ -2373,7 +3948,26 @@ function openConfModal() {
 	E("frpc_viewer_area").value = "";
 	E("frpc_viewer_refresh_btn").classList.add("frpc-hidden");
 	E("frpc_viewer_clear_btn").classList.add("frpc-hidden");
+	var sel = E("frpc_viewer_file_select");
+	if (sel) {
+		sel.innerHTML = "";
+		sel.classList.add("frpc-hidden");
+	}
 	E("frpc_viewer_modal").classList.remove("frpc-hidden");
+	centerModalToMain("frpc_viewer_modal");
+
+	var files = (frpc_status_data && Array.isArray(frpc_status_data.conf_files)) ? frpc_status_data.conf_files : [];
+	if (files.length > 1 && sel) {
+		for (var i = 0; i < files.length; i++) {
+			var opt = document.createElement("option");
+			opt.value = files[i];
+			opt.textContent = files[i].split("/").pop();
+			sel.appendChild(opt);
+		}
+		sel.classList.remove("frpc-hidden");
+		loadConfFileIntoViewer(files[0]);
+		return;
+	}
 
 	fetchActiveConfigText(function(text, confName) {
 		if (text) {
@@ -2395,7 +3989,9 @@ function openVisitorModal() {
 	E("frpc_viewer_area").value = "";
 	E("frpc_viewer_refresh_btn").classList.add("frpc-hidden");
 	E("frpc_viewer_clear_btn").classList.add("frpc-hidden");
+	if (E("frpc_viewer_file_select")) E("frpc_viewer_file_select").classList.add("frpc-hidden");
 	E("frpc_viewer_modal").classList.remove("frpc-hidden");
+	centerModalToMain("frpc_viewer_modal");
 
 	var candidates = [];
 	if (frpc_status_data && frpc_status_data.visitor_name) {
@@ -2440,7 +4036,9 @@ function openRunLogModal() {
 	E("frpc_viewer_area").value = "正在加载运行日志...";
 	E("frpc_viewer_refresh_btn").classList.remove("frpc-hidden");
 	E("frpc_viewer_clear_btn").classList.remove("frpc-hidden");
+	if (E("frpc_viewer_file_select")) E("frpc_viewer_file_select").classList.add("frpc-hidden");
 	E("frpc_viewer_modal").classList.remove("frpc-hidden");
+	centerModalToMain("frpc_viewer_modal");
 	refreshRunLog();
 }
 
@@ -2578,20 +4176,30 @@ function downloadTextarea(id, filename) {
 										<div class="frpc-header">
 											<div class="frpc-title-group">
 												<span class="frpc-title">Frpc 内网穿透</span>
-												<span id="frpc_plugin_ver_badge" class="frpc-badge">插件 v3.2</span>
-												<span id="frpc_bin_ver_badge" class="frpc-badge frpc-badge-neutral">核心 0.72.1</span>
-												<a class="frpc-badge frpc-badge-link" href="https://raw.githubusercontent.com/koolshare/rogsoft/master/frpc/Changelog.txt" target="_blank" rel="noopener noreferrer">更新日志 ↗</a>
+												<div class="frpc-meta-row">
+													<span id="frpc_plugin_ver_badge" class="frpc-badge">插件 v3.3</span>
+													<span id="frpc_bin_ver_badge" class="frpc-badge frpc-badge-neutral">核心 0.72.1</span>
+													<a class="frpc-badge frpc-badge-link" href="https://raw.githubusercontent.com/koolshare/rogsoft/master/frpc/Changelog.txt" target="_blank" rel="noopener noreferrer">更新日志 ↗</a>
+												</div>
 											</div>
 											<div class="frpc-header-actions">
-												<button type="button" class="frpc-btn frpc-btn-back" onclick="reload_Soft_Center();">返回软件中心</button>
+												<button type="button" class="frpc-btn frpc-btn-back" onclick="reload_Soft_Center();">
+													<svg class="frpc-back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+														<polyline points="9 14 4 9 9 4"></polyline>
+														<path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+													</svg>
+													<span>返回软件中心</span>
+												</button>
 											</div>
 										</div>
 
 										<!-- Sponsor Notice -->
 										<div class="frpc-notice">
-											<div>
-												广告：不会搭建 frp 服务器？搞不定域名？试试国内 frp 隧道服务：
-												<a href="https://dashboard.passnat.com/reg?aff=mhGZMu" target="_blank">PassNAT</a>，月付低至 6 元享 BGP 高速节点
+											<div class="frpc-notice-body">
+												<span class="frpc-notice-tag">推荐</span>
+												<span>不会搭建 frp 服务器？搞不定域名？试试国内 frp 隧道服务：</span>
+												<a class="frpc-notice-cta" href="https://dashboard.passnat.com/reg?aff=mhGZMu" target="_blank" rel="noopener noreferrer">PassNAT ↗</a>
+												<span>月付低至 <b>6 元</b> 享 BGP 高速节点</span>
 											</div>
 										</div>
 
@@ -2599,11 +4207,11 @@ function downloadTextarea(id, filename) {
 										<div class="frpc-card frpc-card-hero">
 											<div class="frpc-status-top">
 												<div class="frpc-status-main">
-													<span id="frpc_status_dot" class="frpc-dot"></span>
-													<div class="frpc-status-text-wrap">
-														<div id="frpc_status_text" class="frpc-status-line">正在获取运行状态...</div>
-														<div id="frpc_status_meta" class="frpc-status-meta"></div>
-													</div>
+													<span id="frpc_status_pill" class="frpc-status-pill">
+														<span id="frpc_status_dot" class="frpc-dot"></span>
+														<span id="frpc_status_pill_text">检测中</span>
+													</span>
+													<span id="frpc_status_text" class="frpc-status-line">正在获取运行状态...</span>
 												</div>
 												<label class="frpc-master-switch" for="frpc_enable">
 													<span class="frpc-master-switch-label">启用 Frpc</span>
@@ -2612,6 +4220,28 @@ function downloadTextarea(id, filename) {
 														<span class="frpc-slider"></span>
 													</span>
 												</label>
+											</div>
+											<div class="frpc-kpi-grid">
+												<div class="frpc-kpi-item">
+													<span class="frpc-kpi-label">进程 PID</span>
+													<span id="frpc_kpi_pid" class="frpc-kpi-value is-muted">—</span>
+												</div>
+												<div class="frpc-kpi-item">
+													<span class="frpc-kpi-label">运行时长</span>
+													<span id="frpc_kpi_uptime" class="frpc-kpi-value is-muted">—</span>
+												</div>
+												<div class="frpc-kpi-item">
+													<span class="frpc-kpi-label">内存占用</span>
+													<span id="frpc_kpi_mem" class="frpc-kpi-value is-muted">—</span>
+												</div>
+												<div class="frpc-kpi-item">
+													<span class="frpc-kpi-label">配置模式</span>
+													<span id="frpc_kpi_mode" class="frpc-kpi-value is-muted">—</span>
+												</div>
+												<div class="frpc-kpi-item">
+													<span id="frpc_kpi_target_label" class="frpc-kpi-label">生效配置</span>
+													<span id="frpc_kpi_target" class="frpc-kpi-value is-muted">读取中...</span>
+												</div>
 											</div>
 											<div class="frpc-status-bottom">
 												<div class="frpc-cron-inline">
@@ -2628,6 +4258,39 @@ function downloadTextarea(id, filename) {
 													<button type="button" id="frpc_visitor_btn" class="frpc-btn frpc-btn-sm frpc-hidden" onclick="openVisitorModal();">Visitor 参考</button>
 													<button type="button" class="frpc-btn frpc-btn-sm" onclick="openRunLogModal();">运行日志</button>
 													<button type="button" class="frpc-btn frpc-btn-sm" onclick="openSubmitLogModal();">提交日志</button>
+												</div>
+											</div>
+										</div>
+
+										<!-- Top-Level Configuration Workspace -->
+										<div class="frpc-card frpc-profiles-card">
+											<div class="frpc-card-head" style="margin-bottom:10px;">
+												<div class="frpc-card-title">
+													<span>配置管理</span>
+													<span id="frpc_profiles_summary_badge" class="frpc-badge frpc-badge-neutral">1 份配置 · 已启用 1 份</span>
+													<span id="frpc_multi_mode_badge" class="frpc-badge frpc-hidden" title="启用 2 份及以上配置时，自动以单进程 frpc --config-dir 并行连接多个服务端">单进程并行</span>
+												</div>
+												<div class="frpc-prof-editor-actions">
+													<button type="button" class="frpc-btn frpc-btn-sm" onclick="createNewProfile();">+ 新建配置</button>
+													<button type="button" class="frpc-btn frpc-btn-sm" onclick="exportCurrentProfile();" title="导出当前配置为 JSON 备份">导出</button>
+													<button type="button" class="frpc-btn frpc-btn-sm" onclick="triggerImportProfile();" title="从本地 JSON 备份导入为新配置">导入</button>
+													<input type="file" id="frpc_import_file" accept=".json" class="frpc-hidden" onchange="handleImportProfileFile(this);" />
+												</div>
+											</div>
+
+											<div id="frpc_profile_strip" class="frpc-profile-strip"></div>
+
+											<div class="frpc-prof-editor-bar">
+												<div class="frpc-prof-editor-info">
+													<span style="color:var(--frpc-muted);">当前编辑：</span>
+													<b id="frpc_cur_prof_name">默认配置</b>
+													<span id="frpc_cur_prof_state_badge" class="frpc-badge frpc-badge-ok">已参与运行</span>
+													<span id="frpc_prof_dirty_badge" class="frpc-badge frpc-badge-warn frpc-hidden">有未保存修改</span>
+												</div>
+												<div class="frpc-prof-editor-actions">
+													<button type="button" class="frpc-btn frpc-btn-sm" onclick="renameCurrentProfile();">重命名</button>
+													<button type="button" class="frpc-btn frpc-btn-sm" onclick="cloneCurrentProfile();">复制一份</button>
+													<button type="button" id="frpc_prof_del_btn" class="frpc-btn frpc-btn-sm frpc-btn-danger" onclick="deleteCurrentProfile();">删除</button>
 												</div>
 											</div>
 										</div>
@@ -2705,16 +4368,22 @@ function downloadTextarea(id, filename) {
 												</div>
 											</div>
 
-											<!-- Card: Advanced Transport & Logging -->
-											<div class="frpc-card">
-												<div class="frpc-card-head">
+											<!-- Card: Advanced Transport & Logging (Collapsible, collapsed by default) -->
+											<div id="frpc_adv_card" class="frpc-card is-collapsed">
+												<div class="frpc-card-head frpc-card-head-toggle" onclick="toggleAdvCard();">
 													<div class="frpc-card-title">
 														<span>高级传输与日志</span>
 														<span class="frpc-badge">v0.67–0.72 新特性</span>
 													</div>
-													<span class="frpc-card-sub">均可选，留空保持默认兼容行为</span>
+													<div class="frpc-collapse-indicator">
+														<span class="frpc-card-sub">均可选，留空保持默认兼容</span>
+														<span id="frpc_adv_toggle_text">展开</span>
+														<svg class="frpc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+															<polyline points="9 18 15 12 9 6"></polyline>
+														</svg>
+													</div>
 												</div>
-												<div class="frpc-grid">
+												<div id="frpc_adv_body" class="frpc-grid frpc-hidden">
 													<div class="frpc-field">
 														<label class="frpc-label" for="frpc_common_wire_protocol">控制流协议 <span class="frpc-hint">wireProtocol</span></label>
 														<select id="frpc_common_wire_protocol" name="frpc_common_wire_protocol" class="frpc-select">
@@ -2885,8 +4554,19 @@ function downloadTextarea(id, filename) {
 
 												<textarea id="frpc_config" name="frpc_config" class="frpc-code-editor" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='serverAddr = "127.0.0.1"&#10;serverPort = 7000&#10;&#10;[[proxies]]&#10;name = "ssh"&#10;type = "tcp"&#10;localIP = "127.0.0.1"&#10;localPort = 22&#10;remotePort = 6000'></textarea>
 
+												<div class="frpc-convert-bar">
+													<div class="frpc-convert-actions">
+														<span class="frpc-hint">格式转换：</span>
+														<button type="button" class="frpc-btn frpc-btn-sm" onclick="convertCustomConfig('TOML');">转为 TOML（推荐）</button>
+														<button type="button" class="frpc-btn frpc-btn-sm" onclick="convertCustomConfig('YAML');">转为 YAML</button>
+														<button type="button" class="frpc-btn frpc-btn-sm" onclick="convertCustomConfig('JSON');">转为 JSON</button>
+														<button type="button" id="frpc_undo_convert_btn" class="frpc-btn frpc-btn-sm frpc-hidden" onclick="undoCustomConvert();">撤销转换</button>
+													</div>
+													<span class="frpc-hint">支持旧版 INI → TOML 迁移及 TOML / YAML / JSON 互转</span>
+												</div>
+
 												<div class="frpc-hint" style="margin-top:8px;">
-													支持 <b>TOML（推荐）</b>、<b>YAML</b>、<b>JSON</b> 及传统 <b>INI</b> 格式；提交时后端自动识别格式并在重启前运行 <code>frpc verify</code> 校验，校验失败不会中断正在运行的服务。
+													支持 <b>TOML（推荐）</b>、<b>YAML</b>、<b>JSON</b> 及传统 <b>INI</b> 格式；转换后建议点击下方「仅校验配置」通过 <code>frpc verify</code> 核验，提交时校验失败不会中断正在运行的服务。
 												</div>
 											</div>
 										</div>
@@ -2894,6 +4574,7 @@ function downloadTextarea(id, filename) {
 										<!-- Primary Submit Footer -->
 										<div class="frpc-footer-bar">
 											<button type="button" id="cmdBtn" class="frpc-btn frpc-btn-primary" onclick="frpc_submit(1);">保存并应用</button>
+											<button type="button" id="saveOnlyBtn" class="frpc-btn frpc-btn-secondary" onclick="saveProfileOnly(null, false);" title="仅将当前编辑的配置保存到路由器 JFFS，不重启运行中的 frpc">仅保存配置</button>
 											<button type="button" id="verifyBtn" class="frpc-btn frpc-btn-secondary" onclick="frpc_submit(4);" title="保存配置并调用 frpc verify 校验语法，不重启运行中的服务">仅校验配置</button>
 										</div>
 									</div>
@@ -2942,7 +4623,10 @@ function downloadTextarea(id, filename) {
 			<button type="button" class="frpc-modal-close" onclick="closeViewerModal();" title="关闭">&times;</button>
 		</div>
 		<div class="frpc-modal-body">
-			<div id="frpc_viewer_note" class="frpc-modal-note"></div>
+			<div class="frpc-viewer-bar">
+				<div id="frpc_viewer_note" class="frpc-modal-note"></div>
+				<select id="frpc_viewer_file_select" class="frpc-select frpc-viewer-select frpc-hidden" onchange="loadConfFileIntoViewer(this.value);"></select>
+			</div>
 			<textarea id="frpc_viewer_area" class="frpc-modal-textarea" readonly="readonly" spellcheck="false"></textarea>
 		</div>
 		<div class="frpc-modal-foot">

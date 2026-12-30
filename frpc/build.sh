@@ -4,14 +4,14 @@ set -e
 # build script for rogsoft project
 
 MODULE="frpc"
-VERSION="3.2"
+VERSION="3.3"
 TITLE="frpc内网穿透"
 DESCRIPTION="支持多种协议的内网穿透软件"
 HOME_URL="Module_frpc.asp"
 TAGS="网络 穿透"
 AUTHOR="clang"
 LINK="https://github.com/fatedier/frp"
-CHANGELOG="UI 细节优化：放大“返回软件中心”按钮尺寸、将“更新日志”移至插件版本与核心版本旁作为徽标入口、为自定义配置编辑器及日志弹窗定制细窄暗黑风格滚动条；核心 frpc v0.72.1。"
+CHANGELOG="新增顶层「配置管理」与单进程多配置并行（基于 frpc --config-dir，支持多服务器同时运行、独立启用开关、克隆/重命名/导出导入）；新增自定义配置前端格式转换（INI→TOML 及 TOML/YAML/JSON 互转与撤销）；状态区重构为 5 列居中内联指标卡片（含进程运行时长）；优化标题栏两行排布、40px 带图标返回按钮、高级选项默认折叠记忆与弹窗主内容区居中；核心 frpc v0.72.1。"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 

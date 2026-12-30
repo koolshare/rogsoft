@@ -23,7 +23,10 @@ rm -f \
 	/tmp/upload/.frpc_stcp.toml \
 	/tmp/upload/frpc_status.json \
 	/tmp/upload/frpc_submit_log.txt \
-	/tmp/upload/frpc_run_log.txt
+	/tmp/upload/frpc_run_log.txt \
+	/tmp/upload/frpc_profiles.json \
+	/tmp/upload/frpc_profile_detail.json
+rm -rf /tmp/upload/frpc_conf.d
 
 for field in name title description version install md5; do
 	dbus remove "softcenter_module_frpc_${field}" >/dev/null 2>&1 || true
