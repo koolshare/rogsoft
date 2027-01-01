@@ -8,6 +8,7 @@
 {"module": "wangxinyun", "branch":"main", "git_source": "https://github.com/jannson/wangxinyun.git"},
 {"module": "iptvbridge", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_iptvbridge.git"},
 {"module": "loginshield", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_loginshield.git"},
+{"module": "ddnsync", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_ddnsync.git"},
 {"module": "iptvproxy", "branch":"main", "git_source": "https://github.com/2TimesMeta/koolcenter_iptvproxy.git"},
 {"module": "iconhub", "branch":"main", "git_source": "https://github.com/Rabbit-Spec/IconHub-ASUSGO.git"},
 {"module": "portalbitrate", "branch":"main", "git_source": "https://github.com/Rabbit-Spec/Portal-High-Bitrate-ASUSGO.git"},
